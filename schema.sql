@@ -34,17 +34,26 @@ alter table public.submissions enable row level security;
 alter table public.admins enable row level security;
 
 -- everyone reads the library; only admins change it
+drop policy if exists "read nasheeds" on public.nasheeds;
 create policy "read nasheeds" on public.nasheeds for select to anon, authenticated using (true);
+drop policy if exists "admins insert nasheeds" on public.nasheeds;
 create policy "admins insert nasheeds" on public.nasheeds for insert to authenticated with check (public.is_admin());
+drop policy if exists "admins update nasheeds" on public.nasheeds;
 create policy "admins update nasheeds" on public.nasheeds for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins delete nasheeds" on public.nasheeds;
 create policy "admins delete nasheeds" on public.nasheeds for delete to authenticated using (public.is_admin());
 
 -- anyone can send a suggestion; only admins see and handle them
+drop policy if exists "anyone submits" on public.submissions;
 create policy "anyone submits" on public.submissions for insert to anon, authenticated with check (status = 'pending');
+drop policy if exists "admins read submissions" on public.submissions;
 create policy "admins read submissions" on public.submissions for select to authenticated using (public.is_admin());
+drop policy if exists "admins update submissions" on public.submissions;
 create policy "admins update submissions" on public.submissions for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins delete submissions" on public.submissions;
 create policy "admins delete submissions" on public.submissions for delete to authenticated using (public.is_admin());
 
+drop policy if exists "admins see admins" on public.admins;
 create policy "admins see admins" on public.admins for select to authenticated using (public.is_admin());
 
 -- API access (needed when "Grant API access to new tables automatically" is off)
