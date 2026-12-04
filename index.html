@@ -37,7 +37,7 @@
 html,body{margin:0}
 img{max-width:100%}
 .adm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.adm input{min-height:40px;font-size:15px;padding:8px 10px;width:auto;flex:1 1 180px}.linkbtn{background:none;border:0;color:var(--green2);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip;direction:rtl}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin-inline:auto}
@@ -83,7 +83,14 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .tape h3{font:700 23px/1.5 "Aref Ruqaa",sans-serif;margin:0;overflow-wrap:anywhere}
 .who{color:var(--mute);font-size:15px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink)}
+.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--c,var(--mute)) 16%,transparent);color:var(--ink)}
+.tag.mood{background:transparent;border:1px dashed var(--line)}
+.rhead .tag{color:var(--paper);background:color-mix(in srgb,var(--c,#ffffff) 55%,transparent)}.rhead .tag.mood{background:transparent;border-color:color-mix(in srgb,var(--paper) 60%,transparent)}
+.rowlab{font-size:13px;color:var(--mute);min-width:52px}
+.ckset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}.ckset legend{padding:0 6px;font-size:14px}
+.cks{display:flex;flex-wrap:wrap;gap:6px 14px}.ck{display:inline-flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;min-height:36px}
+#form .ck{display:inline-flex;font-size:15px;color:var(--ink)}
+.ck input{min-height:0;width:18px;height:18px;accent-color:var(--green2,#0f7a5a)}
 .note{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .acts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 14px}
 .play{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;color:#fff;background:var(--green2);border-radius:999px;padding:9px 16px;min-height:40px}
@@ -165,11 +172,13 @@ footer{color:var(--mute);font-size:14px}
   <div class="tools">
     <div class="row">
       <input id="q" type="search" placeholder="ابحث باسم الأنشودة أو المنشد أو بكلمة منها…" aria-label="بحث">
+      <select id="artistF" aria-label="المنشد"><option value="">كل المنشدين</option></select>
       <select id="sort" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="az">أبجدياً</option><option value="artist">حسب المنشد</option></select>
       <button class="btn" id="openForm" type="button">+ أضف أنشودة</button>
       <button class="btn ghost" id="revBtn" type="button" hidden>طلبات المراجعة <span id="revN">0</span></button>
     </div>
     <div class="row" id="chips"></div>
+    <div class="row" id="mchips"></div>
   </div>
 
   <form id="form" hidden>
@@ -177,7 +186,8 @@ footer{color:var(--mute);font-size:14px}
     <label class="full">الرابط *<input id="fUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" required></label>
     <label>اسم الأنشودة *<input id="fTitle" required maxlength="120"></label>
     <label>المنشد<input id="fArtist" maxlength="80"></label>
-    <label class="full">التصنيف<select id="fCat"></select></label>
+    <fieldset class="full ckset"><legend>الموضوع (اختار واحد أو أكتر)</legend><div id="fTopics" class="cks"></div></fieldset>
+    <fieldset class="full ckset"><legend>الطابع (اختياري)</legend><div id="fMoods" class="cks"></div></fieldset>
     <label class="full">ملاحظة (اختياري)<input id="fNote" maxlength="200" placeholder="مثلاً: مناسبة لافتتاح المؤتمر"></label>
     <label class="hp" aria-hidden="true">اتركه فاضي<input id="fHp" tabindex="-1" autocomplete="off"></label>
     <label class="full">كلمات الأنشودة (اختياري)<textarea id="fLyrics" rows="7" maxlength="8000" placeholder="اكتب أو الصق الكلمات هنا، كل بيت في سطر"></textarea></label>
@@ -203,16 +213,25 @@ footer{color:var(--mute);font-size:14px}
 
 <script>
 {
-const CATS=[["palestine","فلسطين","#c8102e"],["yemen","اليمن","#2f6fb3"],["ummah","الأمة","#0f7a5a"],["hamasi","حماسية","#e0701b"],["imani","إيمانية","#7a4fb0"],["kids","أطفال","#e3a51c"],["other","أخرى","#6b7a70"]];
+const CATS=[["palestine","فلسطين","#c8102e"],["yemen","اليمن","#2f6fb3"],["ummah","الأمة","#0f7a5a"],["imani","إيمانية","#7a4fb0"],["nabawi","مديح نبوي","#0e7c86"],["shuhada","الشهداء","#8a1c1c"],["other","أخرى","#6b7a70"]];
+const MOODS=[["hamasi","حماسية"],["hadia","هادئة"],["ritha","رثاء"],["kids","للأطفال"]];
 const catOf=k=>CATS.find(c=>c[0]===k)||CATS[CATS.length-1];
+const moodOf=k=>MOODS.find(m=>m[0]===k);
+const OLDCAT=["palestine","yemen","ummah","hamasi","imani","kids","other"];
+const tagsOf=r=>{let tp=Array.isArray(r.topics)?r.topics.filter(k=>CATS.some(c=>c[0]===k)):[],md=Array.isArray(r.moods)?r.moods.filter(moodOf):[];
+  if(!tp.length&&!md.length){if(moodOf(r.cat))md=[r.cat];else tp=[catOf(r.cat)[0]]}if(!tp.length)tp=["other"];return{topics:tp,moods:md}};
+const tagHTML=t=>t.topics.map(k=>`<span class="tag" style="--c:${catOf(k)[2]}">${catOf(k)[1]}</span>`).join("")+t.moods.map(k=>`<span class="tag mood">${moodOf(k)[1]}</span>`).join("");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let items=[],cat="",db=null,me=null,admin=false,status="loading";
+let items=[],cat="",mood="",db=null,me=null,admin=false,status="loading";
 
-$("chips").innerHTML=`<button class="chip" data-c="" aria-pressed="true" type="button">كل التصنيفات</button>`+CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="false" type="button">${c[1]}</button>`).join("");
-$("fCat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
-$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-$("q").addEventListener("input",render);$("sort").addEventListener("change",render);
+$("chips").innerHTML=`<span class="rowlab">الموضوع</span><button class="chip" data-c="" aria-pressed="true" type="button">الكل</button>`+CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="false" type="button">${c[1]}</button>`).join("");
+$("mchips").innerHTML=`<span class="rowlab">الطابع</span><button class="chip" data-m="" aria-pressed="true" type="button">الكل</button>`+MOODS.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="false" type="button">${m[1]}</button>`).join("");
+$("fTopics").innerHTML=CATS.map(c=>`<label class="ck"><input type="checkbox" name="tp" value="${c[0]}">${c[1]}</label>`).join("");
+$("fMoods").innerHTML=MOODS.map(m=>`<label class="ck"><input type="checkbox" name="md" value="${m[0]}">${m[1]}</label>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;$("chips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("mchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mood=b.dataset.m;$("mchips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("q").addEventListener("input",render);$("sort").addEventListener("change",render);$("artistF").addEventListener("change",render);
 
 function platform(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
   if(/youtu\.?be/.test(h))return"يوتيوب";if(h.includes("soundcloud"))return"ساوندكلاود";if(h.includes("spotify"))return"سبوتيفاي";
@@ -221,14 +240,17 @@ function platform(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
 function render(){
   const q=$("q").value.trim().toLowerCase();
   const nq=norm(q),srt=$("sort").value;
-  const shown=items.filter(t=>(!cat||t.cat===cat)&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
+  const af=$("artistF").value;
+  {const cnt={};items.forEach(t=>{const a=(t.artist||"").trim();if(a)cnt[a]=(cnt[a]||0)+1});const names=Object.keys(cnt).sort((a,b)=>norm(a).localeCompare(norm(b),"ar"));
+   $("artistF").innerHTML=`<option value="">كل المنشدين (${names.length})</option>`+names.map(a=>`<option value="${esc(a)}"${a===af?" selected":""}>${esc(a)} (${cnt[a]})</option>`).join("");if(af&&!cnt[af])$("artistF").value=""}
+  const shown=items.filter(t=>(!af||(t.artist||"").trim()===af)&&(!cat||t.topics.includes(cat))&&(!mood||t.moods.includes(mood))&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
   if(srt==="az")shown.sort((a,b)=>norm(a.title).localeCompare(norm(b.title),"ar"));
   if(srt==="artist")shown.sort((a,b)=>norm(a.artist||"ي").localeCompare(norm(b.artist||"ي"),"ar")||norm(a.title).localeCompare(norm(b.title),"ar"));
   $("sTotal").textContent=items.length;$("sN").textContent=new Set(items.map(t=>(t.artist||"").trim()).filter(Boolean)).size;$("sS").textContent=items.filter(t=>t.lyrics).length;
-  $("list").innerHTML=shown.map(t=>{const c=catOf(t.cat),ok=/^https:\/\//i.test(t.url||""),mine=admin;
+  $("list").innerHTML=shown.map(t=>{const c=catOf(t.topics[0]),ok=/^https:\/\//i.test(t.url||""),mine=admin;
     return `<article class="tape" style="--c:${c[2]}"><div class="lab"></div><div class="body">
       <h3><a class="tl" href="#n-${esc(t.id)}">${esc(t.title)}</a></h3>${t.artist?`<button class="who" data-artist="${esc(t.artist)}" type="button">${esc(t.artist)}</button>`:""}
-      <div class="tags"><span class="tag">${c[1]}</span>${ok?`<span class="tag">${esc(platform(t.url))}</span>`:""}</div>
+      <div class="tags">${tagHTML(t)}${ok?`<span class="tag">${esc(platform(t.url))}</span>`:""}</div>
       ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
       ${t.lyrics?`<a class="lyrbtn" href="#n-${esc(t.id)}">اقرأ الكلمات ←</a>`:""}</div>
       <div class="acts">${ok?`<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:"<span></span>"}${mine?`<span><button class="del edit" data-id="${esc(t.id)}" type="button">تعديل</button><button class="del" data-id="${esc(t.id)}" type="button">حذف</button></span>`:(db?`<button class="del edit" data-id="${esc(t.id)}" type="button">اقترح تعديل</button>`:"")}</div></article>`}).join("");
@@ -243,7 +265,7 @@ let editing=null,reviewing=null,subs=[];
 function openForm(t,sub){editing=t?t.id:(sub&&sub.target)||null;reviewing=sub||null;$("form").reset();$("err").textContent="";const src=sub||t;
   $("formTitle").textContent=sub?"مراجعة طلب قبل الاعتماد":t?(admin?"تعديل الأنشودة":"اقتراح تعديل"):"أنشودة جديدة";
   $("save").textContent=sub?"اعتماد ونشر":admin?(t?"حفظ التعديل":"حفظ في المكتبة"):"إرسال للمراجعة";t=src;
-  if(t&&!admin&&!sub)editing=t.id;if(t){$("fUrl").value=t.url||"";$("fTitle").value=t.title||"";$("fArtist").value=t.artist||"";$("fCat").value=catOf(t.cat)[0];$("fNote").value=t.note||"";$("fLyrics").value=t.lyrics||""}
+  if(t&&!admin&&!sub)editing=t.id;if(t){$("fUrl").value=t.url||"";$("fTitle").value=t.title||"";$("fArtist").value=t.artist||"";{const g=tagsOf(t);document.querySelectorAll("#fTopics input").forEach(i=>i.checked=g.topics.includes(i.value));document.querySelectorAll("#fMoods input").forEach(i=>i.checked=g.moods.includes(i.value))}$("fNote").value=t.note||"";$("fLyrics").value=t.lyrics||""}
   $("form").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus({preventScroll:true})}
 function closeForm(){editing=null;reviewing=null;$("form").hidden=true;$("form").reset();$("err").textContent=""}
 $("openForm").onclick=()=>openForm(null);
@@ -256,21 +278,26 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();$("err").textCo
   if($("fHp").value){closeForm();return}
   {const k=linkKey(url),d=items.find(t=>linkKey(t.url)===k&&t.id!==editing);if(d){$("err").textContent="الأنشودة دي موجودة بالفعل باسم «"+d.title+"»";return}}
   $("save").disabled=true;
-  const body={url,title,artist:$("fArtist").value.trim(),cat:$("fCat").value,note:$("fNote").value.trim(),lyrics:$("fLyrics").value.trim()};
-  try{if(!admin){const {error}=await db.from("submissions").insert({...body,target:editing||null});if(error)throw error;closeForm();flash("شكراً! اتبعتت للمسؤولين وهتظهر في المكتبة بعد المراجعة.");}
+  const tp=[...document.querySelectorAll("#fTopics input:checked")].map(i=>i.value),md=[...document.querySelectorAll("#fMoods input:checked")].map(i=>i.value);
+  const body={url,title,artist:$("fArtist").value.trim(),topics:tp.length?tp:["other"],moods:md,note:$("fNote").value.trim(),lyrics:$("fLyrics").value.trim()};
+  try{if(!admin){const {error}=await save("submissions","insert",{...body,target:editing||null});if(error)throw error;closeForm();flash("شكراً! اتبعتت للمسؤولين وهتظهر في المكتبة بعد المراجعة.");}
     else{await publishTrack(body,editing,reviewing?reviewing.by:me);if(reviewing)await markHandled(reviewing,"ok");closeForm()}}
   catch(x){console.error(x);$("err").textContent="ما اتحفظش، جرّب تاني."}
   $("save").disabled=false});
 async function markHandled(x,action){const {error}=await db.from("submissions").update({status:action==="ok"?"approved":"rejected"}).eq("id",x.id);if(error)throw error;await loadSubs()}
+// Saves topics/moods, and still works if the database hasn't got those columns yet (falls back to the single old category).
+function withCat(b){const tp=b.topics||[],md=b.moods||[];const c=tp.find(k=>OLDCAT.includes(k))||md.find(k=>OLDCAT.includes(k))||"other";return{...b,cat:c}}
+async function save(table,op,body,id){const run=b=>{const q=db.from(table);return op==="insert"?q.insert(b):q.update(b).eq("id",id)};
+  let r=await run(withCat(body));if(r.error&&/topics|moods|PGRST204/i.test((r.error.code||"")+" "+(r.error.message||""))){const {topics,moods,...old}=withCat(body);r=await run(old)}return r}
 async function publishTrack(body,target,by){
-  const r=(target&&items.some(t=>t.id===target))?await db.from("nasheeds").update({...body,updated_at:new Date().toISOString()}).eq("id",target):await db.from("nasheeds").insert(body);
+  const r=(target&&items.some(t=>t.id===target))?await save("nasheeds","update",{...body,updated_at:new Date().toISOString()},target):await save("nasheeds","insert",body);
   if(r.error)throw r.error;await loadTracks()}
 function flash(m){$("status").innerHTML=`<div class="notice">${esc(m)}</div>`;$("status").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{if(status==="ready")$("status").innerHTML=""},6000)}
 function renderReview(){$("revBtn").hidden=!admin;$("revN").textContent=subs.length;
   if(!admin){$("review").hidden=true;return}
   $("revList").innerHTML=subs.length?subs.map(x=>{const tgt=x.target&&items.find(t=>t.id===x.target);
     return `<div class="rv"><div><h4>${esc(x.title)}${tgt?`<span class="badge">تعديل على «${esc(tgt.title)}»</span>`:`<span class="badge">جديدة</span>`}</h4>
-    <div class="meta">${esc(x.artist||"بدون منشد")} · ${catOf(x.cat)[1]} · ${/^https:\/\//i.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(platform(x.url))}</a>`:"بدون رابط"}</div>
+    <div class="meta">${esc(x.artist||"بدون منشد")} · ${[...x.topics.map(k=>catOf(k)[1]),...x.moods.map(k=>moodOf(k)[1])].join("، ")} · ${/^https:\/\//i.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(platform(x.url))}</a>`:"بدون رابط"}</div>
     ${x.note?`<div class="meta">${esc(x.note)}</div>`:""}${x.lyrics?`<pre>${esc(x.lyrics)}</pre>`:""}</div>
     <div class="rvacts"><button class="ok" data-a="ok" data-id="${esc(x.id)}" type="button">اعتماد</button><button data-a="ed" data-id="${esc(x.id)}" type="button">مراجعة وتعديل</button><button data-a="no" data-id="${esc(x.id)}" type="button">رفض</button></div></div>`}).join(""):`<div class="meta">مفيش طلبات جديدة.</div>`}
 $("revBtn").onclick=()=>{$("review").hidden=!$("review").hidden};
@@ -281,7 +308,7 @@ $("revList").addEventListener("click",async e=>{const b=e.target.closest("button
   b.disabled=true;try{if(b.dataset.a==="ok"){const {id,target,status:st,created_at,createdAt,...body}=x;await publishTrack(body,target,by)}
     await markHandled(x,b.dataset.a)}catch{b.textContent="حصلت مشكلة";b.disabled=false}});
 let pending=null;
-$("list").addEventListener("click",async e=>{const ar=e.target.closest("button.who");if(ar){$("q").value=ar.dataset.artist;$("sort").value="az";render();$("q").scrollIntoView({block:"center"});return}
+$("list").addEventListener("click",async e=>{const ar=e.target.closest("button.who");if(ar){$("q").value="";$("artistF").value=ar.dataset.artist.trim();$("sort").value="az";render();$("q").scrollIntoView({block:"center"});return}
   const ed=e.target.closest(".edit");if(ed){const t=items.find(x=>x.id===ed.dataset.id);if(t)openForm(t);return}
   const b=e.target.closest(".del");if(!b)return;
   if(pending!==b){if(pending){pending.textContent="حذف"}pending=b;b.textContent="متأكد؟ اضغط تاني";return}
@@ -301,9 +328,9 @@ function ytEmbed(u){const k=linkKey(u);if(!k.startsWith("yt:"))return"";const v=
 let cur=null;
 function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&&items.find(x=>x.id===m[1]);
   if(!t){cur=null;$("reader").hidden=true;$("reader").innerHTML="";$("show").hidden=true;document.body.style.overflow="";return}
-  cur=t;const c=catOf(t.cat),ok=/^https:\/\//i.test(t.url||"");
+  cur=t;const c=catOf(t.topics[0]),ok=/^https:\/\//i.test(t.url||"");
   $("reader").innerHTML=`<div class="rhead band"><div class="wrap">
-    <div class="rtop"><button class="pill" id="rBack" type="button">→ رجوع للمكتبة</button><span class="tag" style="--c:${c[2]};color:var(--paper)">${c[1]}</span></div>
+    <div class="rtop"><button class="pill" id="rBack" type="button">→ رجوع للمكتبة</button><span class="tags">${tagHTML(t)}</span></div>
     <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
     <div class="rbar">${ok?`<a class="pill solid" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:""}
     ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button>`:""}
@@ -334,7 +361,7 @@ document.addEventListener("keydown",e=>{if($("show").hidden){if(e.key==="Escape"
   else if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();si--;drawShow()}
   else if(e.key==="Escape")closeShow()});
 
-const pick=r=>({id:r.id,title:r.title,artist:r.artist||"",cat:r.cat,url:r.url,note:r.note||"",lyrics:r.lyrics||"",createdAt:Date.parse(r.created_at)});
+const pick=r=>({id:r.id,title:r.title,artist:r.artist||"",...tagsOf(r),url:r.url,note:r.note||"",lyrics:r.lyrics||"",createdAt:Date.parse(r.created_at)});
 async function loadTracks(){const {data,error}=await db.from("nasheeds").select("*").order("created_at",{ascending:false}).limit(2000);
   if(error){status="error";render();return}status="ready";items=data.map(pick);render();renderReview();
   if(!$("show").hidden){const id=cur&&cur.id;cur=items.find(x=>x.id===id)||cur;drawShow()}else route()}
