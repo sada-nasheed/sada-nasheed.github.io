@@ -1,0 +1,48 @@
+-- صدى: database setup. Paste all of this in Supabase > SQL Editor > New query, then Run.
+create table if not exists public.nasheeds (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 120),
+  artist text default '' check (char_length(artist) <= 80),
+  cat text default 'other' check (cat in ('palestine','yemen','ummah','hamasi','imani','kids','other')),
+  url text not null check (url ~ '^https://' and char_length(url) <= 500),
+  note text default '' check (char_length(note) <= 200),
+  lyrics text default '' check (char_length(lyrics) <= 8000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+create table if not exists public.submissions (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 120),
+  artist text default '' check (char_length(artist) <= 80),
+  cat text default 'other' check (cat in ('palestine','yemen','ummah','hamasi','imani','kids','other')),
+  url text not null check (url ~ '^https://' and char_length(url) <= 500),
+  note text default '' check (char_length(note) <= 200),
+  lyrics text default '' check (char_length(lyrics) <= 8000),
+  target uuid references public.nasheeds(id) on delete set null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.admins (user_id uuid primary key references auth.users(id) on delete cascade);
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+alter table public.nasheeds enable row level security;
+alter table public.submissions enable row level security;
+alter table public.admins enable row level security;
+
+-- everyone reads the library; only admins change it
+create policy "read nasheeds" on public.nasheeds for select to anon, authenticated using (true);
+create policy "admins insert nasheeds" on public.nasheeds for insert to authenticated with check (public.is_admin());
+create policy "admins update nasheeds" on public.nasheeds for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins delete nasheeds" on public.nasheeds for delete to authenticated using (public.is_admin());
+
+-- anyone can send a suggestion; only admins see and handle them
+create policy "anyone submits" on public.submissions for insert to anon, authenticated with check (status = 'pending');
+create policy "admins read submissions" on public.submissions for select to authenticated using (public.is_admin());
+create policy "admins update submissions" on public.submissions for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins delete submissions" on public.submissions for delete to authenticated using (public.is_admin());
+
+create policy "admins see admins" on public.admins for select to authenticated using (public.is_admin());

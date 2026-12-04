@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صدى · مكتبة الأناشيد</title>
+<meta name="description" content="صدى: مكتبة مفتوحة للأناشيد بروابطها وكلماتها المشكّلة.">
+<meta property="og:title" content="صدى · مكتبة الأناشيد">
+<meta property="og:description" content="مكتبة مفتوحة للأناشيد بروابطها وكلماتها المشكّلة.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d2e'/%3E%3Ccircle cx='22' cy='34' r='9' fill='%23f4efe4'/%3E%3Ccircle cx='42' cy='34' r='9' fill='%23f4efe4'/%3E%3Crect x='10' y='12' width='44' height='8' rx='3' fill='%23c8102e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a public shared collection
+   IDEA a shelf of nasheed cassette tapes, each entry a tape with a coloured label
+   PICTURE a large drawn cassette in the header band carrying the library's name and count
+   COLOUR deep green ground band, warm paper cards, red accent; dark = same at night
+   TYPE Aref Ruqaa display + Tajawal text + Amiri lyrics
+   LAYOUT laptop: band with title right, cassette left; toolbar; grid of tapes. phone: title, cassette, toolbar, list */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#121a16);--card:light-dark(#fffdf7,#1b2620);--ink:light-dark(#1c231f,#ece6d8);--mute:light-dark(#5f675f,#a3ab9f);--line:light-dark(#ddd4c1,#2e3b33);--green:#0f3d2e;--green2:#1d5c45;--red:#c8102e;--paper:#f4efe4;--gold:#d9a441}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.btn,.chip,.pill,.rvacts button{line-height:1.3!important;padding-top:9px;padding-bottom:7px}
+html,body{margin:0}
+img{max-width:100%}
+.adm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.adm input{min-height:40px;font-size:15px;padding:8px 10px;width:auto;flex:1 1 180px}.linkbtn{background:none;border:0;color:var(--green2);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip;direction:rtl}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+header.band{background:var(--green);color:var(--paper);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+h1{font:700 clamp(52px,7vw,84px)/1.15 "Aref Ruqaa",sans-serif;margin:0 0 12px}
+.lead{font-size:17px;max-width:34em;margin:0 0 20px;opacity:.9}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stats b{display:block;font:700 34px/1 "Aref Ruqaa",sans-serif;color:var(--gold)}
+.stats span{font-size:14px;opacity:.85}
+.fig{position:relative;aspect-ratio:16/10;max-height:300px;width:100%}
+.fig svg{width:100%;height:100%;display:block}
+.tools{display:grid;gap:14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:14px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+#q{flex:1 1 220px}
+.chip{font:500 14px/1 inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.btn{font:700 16px/1 inherit;font-family:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;min-height:44px;background:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+#form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#form .full{grid-column:1/-1}
+#form .err{color:var(--red);font-size:14px}
+#revN{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:13px;margin-inline-start:6px;padding:0 6px}
+#review{margin-top:18px;background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rvh{font:700 22px "Aref Ruqaa",sans-serif;margin:0 0 10px}
+.rv{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.rv h4{margin:0;font-size:18px}.rv .meta{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.rv pre{font:15px/1.8 Amiri,serif;white-space:pre-wrap;margin:6px 0 0;max-height:110px;overflow:hidden;color:var(--mute)}
+.rv a{color:var(--green2)}
+.rvacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rvacts button{font:700 14px/1 inherit;font-family:inherit;border-radius:8px;padding:10px 12px;min-height:40px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.rvacts .ok{background:var(--green2);border-color:var(--green2);color:#fff}
+.badge{font-size:12px;background:var(--gold);color:#1c231f;border-radius:6px;padding:1px 6px;margin-inline-start:6px;vertical-align:middle}
+@media(max-width:600px){.rv{grid-template-columns:1fr}.rvacts{justify-content:flex-start}}
+.seg{display:flex;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:20px}
+.tape{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.lab{height:12px;background:var(--c)}
+.tape .body{padding:14px 16px 6px;display:grid;gap:6px;align-content:start}
+.tape h3{font:700 23px/1.5 "Aref Ruqaa",sans-serif;margin:0;overflow-wrap:anywhere}
+.who{color:var(--mute);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink)}
+.note{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 14px}
+.play{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;color:#fff;background:var(--green2);border-radius:999px;padding:9px 16px;min-height:40px}
+.lyr{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.lyr summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--green2);padding:6px 0;min-height:36px}
+.lyr p{white-space:pre-wrap;margin:6px 0 0;font-size:16px;line-height:1.9;max-height:320px;overflow:auto;overflow-wrap:anywhere}
+textarea{resize:vertical;line-height:1.8}
+.tl{color:inherit;text-decoration:none}.tl:hover{color:var(--green2);text-decoration:underline}
+button.who{background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;text-align:right;justify-self:start}
+button.who:hover{color:var(--green2);text-decoration:underline}
+.lyrbtn{font-weight:700;font-size:15px;color:var(--green2);text-decoration:none;padding:6px 0;justify-self:start}
+#reader{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+.rhead{background:var(--green);color:var(--paper);padding-block:20px 26px}
+.rtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.rhead h2{font:700 clamp(30px,5vw,48px)/1.2 "Aref Ruqaa",sans-serif;margin:0}
+.rhead .who2{font-size:18px;opacity:.9;margin-top:6px}
+.rbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pill{font:700 15px/1 inherit;font-family:inherit;border-radius:999px;padding:11px 16px;min-height:42px;cursor:pointer;border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);background:transparent;color:var(--paper);text-decoration:none;display:inline-flex;align-items:center}
+.pill.solid{background:var(--red);border-color:var(--red);color:#fff}
+.yt{max-width:760px;margin:0 auto 28px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.yt iframe{width:100%;height:100%;border:0;display:block}
+.poem{max-width:900px;margin-inline:auto;font:400 clamp(20px,2.4vw,26px)/2.1 Amiri,"Traditional Arabic",serif}
+.stanza{margin:0 0 1.6em}
+.bayt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3em;text-align:center}
+.line{text-align:center;white-space:pre-wrap}
+.rnote{color:var(--mute);font-size:15px;text-align:center;margin-bottom:24px}
+#show{position:fixed;inset:0;z-index:30;background:#0b2e22;color:#f4efe4;display:grid;grid-template-rows:auto 1fr auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#show .st{align-self:center;justify-self:center;max-width:1400px;width:100%;font:700 var(--fs,48px)/1.9 Amiri,serif;text-align:center;overflow:auto}
+#show .st .bayt{gap:0 2em}
+.shbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
+.shbar .pill{color:#f4efe4}
+@media(max-width:700px){.bayt{grid-template-columns:1fr}.bayt .line:nth-child(2){margin-bottom:.5em}#show .st .bayt{grid-template-columns:1fr}}
+.del{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;padding:8px}
+.del:hover{color:var(--red)}
+.edit:hover{color:var(--green2)}
+.empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:16px;margin-top:20px;color:var(--mute)}
+.empty b{display:block;font:700 22px "Aref Ruqaa",sans-serif;color:var(--ink);margin-bottom:6px}
+.notice{background:color-mix(in srgb,var(--gold) 20%,var(--card));border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.fig{max-height:200px}#form{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.reel{animation:spin 6s linear infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes spin{to{transform:rotate(-360deg)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</body>
+</html>
+<script src="config.js"></script>
+</body>
+</html>
+</head>
+<body>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>صدى</h1>
+    <p class="lead">مكتبة مفتوحة نجمع فيها الأناشيد بروابطها وكلماتها. أضف رابط من يوتيوب أو ساوندكلاود أو أي منصة، واختار التصنيف.</p>
+    <div class="stats"><div><b id="sTotal">0</b><span>أنشودة</span></div><div><b id="sN">0</b><span>منشد</span></div><div><b id="sS">0</b><span>بكلماتها</span></div></div>
+  </div>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid meet">
+      <rect x="22" y="30" width="436" height="250" rx="22" fill="#0a2b20"/>
+      <rect x="10" y="18" width="436" height="250" rx="22" fill="#163f31" stroke="#2a6b52" stroke-width="2"/>
+      <rect x="44" y="44" width="368" height="140" rx="10" fill="#f4efe4"/>
+      <rect x="44" y="44" width="368" height="30" rx="10" fill="#c8102e"/>
+      <rect x="44" y="64" width="368" height="10" fill="#c8102e"/>
+      <text x="228" y="66" text-anchor="middle" font-family="Aref Ruqaa" font-weight="700" font-size="18" fill="#fff">صدى · أناشيد</text>
+      <rect x="120" y="92" width="216" height="72" rx="36" fill="#1c231f"/>
+      <g class="reel"><circle cx="156" cy="128" r="26" fill="#f4efe4"/><circle cx="156" cy="128" r="9" fill="#1c231f"/><path d="M156 104v10M156 142v10M132 128h10M170 128h10" stroke="#1c231f" stroke-width="4"/></g>
+      <g class="reel"><circle cx="300" cy="128" r="26" fill="#f4efe4"/><circle cx="300" cy="128" r="9" fill="#1c231f"/><path d="M300 104v10M300 142v10M276 128h10M314 128h10" stroke="#1c231f" stroke-width="4"/></g>
+      <rect x="190" y="116" width="76" height="24" rx="4" fill="#3a2a1a"/>
+      <path d="M100 268l24-58h208l24 58" fill="#0f3d2e" stroke="#2a6b52" stroke-width="2"/>
+      <circle cx="166" cy="244" r="8" fill="#0a2b20"/><circle cx="290" cy="244" r="8" fill="#0a2b20"/>
+      <circle cx="36" cy="40" r="5" fill="#2a6b52"/><circle cx="420" cy="40" r="5" fill="#2a6b52"/><circle cx="36" cy="248" r="5" fill="#2a6b52"/><circle cx="420" cy="248" r="5" fill="#2a6b52"/>
+      <text x="228" y="212" text-anchor="middle" font-family=Tajawal font-size="14" fill="#d9a441">جانب أ</text>
+    </svg>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+  <div class="tools">
+    <div class="row">
+      <input id="q" type="search" placeholder="ابحث باسم الأنشودة أو المنشد أو بكلمة منها…" aria-label="بحث">
+      <select id="sort" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="az">أبجدياً</option><option value="artist">حسب المنشد</option></select>
+      <button class="btn" id="openForm" type="button">+ أضف أنشودة</button>
+      <button class="btn ghost" id="revBtn" type="button" hidden>طلبات المراجعة <span id="revN">0</span></button>
+    </div>
+    <div class="row" id="chips"></div>
+  </div>
+
+  <form id="form" hidden>
+    <h2 id="formTitle" class="full" style="margin:0;font:700 22px 'Aref Ruqaa',sans-serif">أنشودة جديدة</h2>
+    <label class="full">الرابط *<input id="fUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" required></label>
+    <label>اسم الأنشودة *<input id="fTitle" required maxlength="120"></label>
+    <label>المنشد<input id="fArtist" maxlength="80"></label>
+    <label class="full">التصنيف<select id="fCat"></select></label>
+    <label class="full">ملاحظة (اختياري)<input id="fNote" maxlength="200" placeholder="مثلاً: مناسبة لافتتاح المؤتمر"></label>
+    <label class="hp" aria-hidden="true">اتركه فاضي<input id="fHp" tabindex="-1" autocomplete="off"></label>
+    <label class="full">كلمات الأنشودة (اختياري)<textarea id="fLyrics" rows="7" maxlength="8000" placeholder="اكتب أو الصق الكلمات هنا، كل بيت في سطر"></textarea></label>
+    <div class="full row"><button class="btn" type="submit" id="save">حفظ في المكتبة</button><button class="btn ghost" type="button" id="cancel">إلغاء</button><span class="err" id="err"></span></div>
+  </form>
+
+  <section id="review" hidden><h2 class="rvh">طلبات تنتظر المراجعة</h2><div id="revList"></div></section>
+  <div id="status"></div>
+  <div class="grid" id="list"></div>
+  <div class="empty" id="empty" hidden><b>المكتبة لسه فاضية</b>ابدأ بإضافة أول أنشودة من زرار «أضف أنشودة» فوق.</div>
+</div>
+</main>
+<section id="reader" hidden aria-label="صفحة الأنشودة"></section>
+<div id="show" hidden role="dialog" aria-label="وضع العرض">
+  <div class="shbar"><span id="shTitle"></span><span class="row"><button class="pill" id="fsDown" type="button">أ−</button><button class="pill" id="fsUp" type="button">أ+</button><button class="pill" id="shClose" type="button">خروج ✕</button></span></div>
+  <div class="st" id="shText"></div>
+  <div class="shbar"><button class="pill" id="shPrev" type="button">→ السابق</button><span id="shPos"></span><button class="pill solid" id="shNext" type="button">التالي ←</button></div>
+</div>
+<footer class="band"><div class="wrap">صدى، مكتبة أناشيد مشتركة: أي حد يقدر يقترح أنشودة، والمسؤولين بيراجعوها قبل ما تظهر.
+<div><button class="linkbtn" id="admToggle" type="button">دخول المسؤولين</button></div>
+<form class="adm" id="admForm" hidden><input id="admEmail" type="email" placeholder="الإيميل" autocomplete="username" required><input id="admPass" type="password" placeholder="الباسورد" autocomplete="current-password" required><button class="btn" type="submit">دخول</button><span class="err" id="admErr"></span></form>
+</div></footer>
+
+<script>
+{
+const CATS=[["palestine","فلسطين","#c8102e"],["yemen","اليمن","#2f6fb3"],["ummah","الأمة","#0f7a5a"],["hamasi","حماسية","#e0701b"],["imani","إيمانية","#7a4fb0"],["kids","أطفال","#e3a51c"],["other","أخرى","#6b7a70"]];
+const catOf=k=>CATS.find(c=>c[0]===k)||CATS[CATS.length-1];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items=[],cat="",db=null,me=null,admin=false,status="loading";
+
+$("chips").innerHTML=`<button class="chip" data-c="" aria-pressed="true" type="button">كل التصنيفات</button>`+CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="false" type="button">${c[1]}</button>`).join("");
+$("fCat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("q").addEventListener("input",render);$("sort").addEventListener("change",render);
+
+function platform(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
+  if(/youtu\.?be/.test(h))return"يوتيوب";if(h.includes("soundcloud"))return"ساوندكلاود";if(h.includes("spotify"))return"سبوتيفاي";
+  if(h.includes("anghami"))return"أنغامي";if(h.includes("instagram"))return"إنستغرام";if(h.includes("tiktok"))return"تيك توك";if(h.includes("drive.google"))return"جوجل درايف";if(h.includes("apple"))return"آبل ميوزك";return h}catch{return""}}
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const nq=norm(q),srt=$("sort").value;
+  const shown=items.filter(t=>(!cat||t.cat===cat)&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
+  if(srt==="az")shown.sort((a,b)=>norm(a.title).localeCompare(norm(b.title),"ar"));
+  if(srt==="artist")shown.sort((a,b)=>norm(a.artist||"ي").localeCompare(norm(b.artist||"ي"),"ar")||norm(a.title).localeCompare(norm(b.title),"ar"));
+  $("sTotal").textContent=items.length;$("sN").textContent=new Set(items.map(t=>(t.artist||"").trim()).filter(Boolean)).size;$("sS").textContent=items.filter(t=>t.lyrics).length;
+  $("list").innerHTML=shown.map(t=>{const c=catOf(t.cat),ok=/^https:\/\//i.test(t.url||""),mine=admin;
+    return `<article class="tape" style="--c:${c[2]}"><div class="lab"></div><div class="body">
+      <h3><a class="tl" href="#n-${esc(t.id)}">${esc(t.title)}</a></h3>${t.artist?`<button class="who" data-artist="${esc(t.artist)}" type="button">${esc(t.artist)}</button>`:""}
+      <div class="tags"><span class="tag">${c[1]}</span>${ok?`<span class="tag">${esc(platform(t.url))}</span>`:""}</div>
+      ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
+      ${t.lyrics?`<a class="lyrbtn" href="#n-${esc(t.id)}">اقرأ الكلمات ←</a>`:""}</div>
+      <div class="acts">${ok?`<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:"<span></span>"}${mine?`<span><button class="del edit" data-id="${esc(t.id)}" type="button">تعديل</button><button class="del" data-id="${esc(t.id)}" type="button">حذف</button></span>`:(db?`<button class="del edit" data-id="${esc(t.id)}" type="button">اقترح تعديل</button>`:"")}</div></article>`}).join("");
+  $("empty").hidden=!(status==="ready"&&shown.length===0);
+  if(status==="ready"&&items.length&&!shown.length)$("empty").innerHTML="<b>مفيش نتائج</b>جرّب كلمة بحث أو تصنيف تاني.";
+  else $("empty").innerHTML="<b>المكتبة لسه فاضية</b>ابدأ بإضافة أول أنشودة من زرار «أضف أنشودة» فوق.";
+  const msg={loading:"جاري تحميل المكتبة…",offline:"الموقع لسه ما اتربطش بقاعدة البيانات (config.js).",error:"حصلت مشكلة في تحميل المكتبة، جرّب تحدّث الصفحة."}[status];
+  $("status").innerHTML=msg?`<div class="notice">${msg}</div>`:"";
+}
+
+let editing=null,reviewing=null,subs=[];
+function openForm(t,sub){editing=t?t.id:(sub&&sub.target)||null;reviewing=sub||null;$("form").reset();$("err").textContent="";const src=sub||t;
+  $("formTitle").textContent=sub?"مراجعة طلب قبل الاعتماد":t?(admin?"تعديل الأنشودة":"اقتراح تعديل"):"أنشودة جديدة";
+  $("save").textContent=sub?"اعتماد ونشر":admin?(t?"حفظ التعديل":"حفظ في المكتبة"):"إرسال للمراجعة";t=src;
+  if(t&&!admin&&!sub)editing=t.id;if(t){$("fUrl").value=t.url||"";$("fTitle").value=t.title||"";$("fArtist").value=t.artist||"";$("fCat").value=catOf(t.cat)[0];$("fNote").value=t.note||"";$("fLyrics").value=t.lyrics||""}
+  $("form").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus({preventScroll:true})}
+function closeForm(){editing=null;reviewing=null;$("form").hidden=true;$("form").reset();$("err").textContent=""}
+$("openForm").onclick=()=>openForm(null);
+$("cancel").onclick=closeForm;
+$("form").addEventListener("submit",async e=>{e.preventDefault();$("err").textContent="";
+  const url=$("fUrl").value.trim(),title=$("fTitle").value.trim();
+  if(!/^https:\/\//i.test(url)){$("err").textContent="الرابط لازم يبدأ بـ https://";return}
+  if(!title){$("err").textContent="اكتب اسم الأنشودة";return}
+  if(!db){$("err").textContent="الحفظ مش متاح دلوقتي.";return}
+  if($("fHp").value){closeForm();return}
+  {const k=linkKey(url),d=items.find(t=>linkKey(t.url)===k&&t.id!==editing);if(d){$("err").textContent="الأنشودة دي موجودة بالفعل باسم «"+d.title+"»";return}}
+  $("save").disabled=true;
+  const body={url,title,artist:$("fArtist").value.trim(),cat:$("fCat").value,note:$("fNote").value.trim(),lyrics:$("fLyrics").value.trim()};
+  try{if(!admin){const {error}=await db.from("submissions").insert({...body,target:editing||null});if(error)throw error;closeForm();flash("شكراً! اتبعتت للمسؤولين وهتظهر في المكتبة بعد المراجعة.");}
+    else{await publishTrack(body,editing,reviewing?reviewing.by:me);if(reviewing)await markHandled(reviewing,"ok");closeForm()}}
+  catch(x){console.error(x);$("err").textContent="ما اتحفظش، جرّب تاني."}
+  $("save").disabled=false});
+async function markHandled(x,action){const {error}=await db.from("submissions").update({status:action==="ok"?"approved":"rejected"}).eq("id",x.id);if(error)throw error;await loadSubs()}
+async function publishTrack(body,target,by){
+  const r=(target&&items.some(t=>t.id===target))?await db.from("nasheeds").update({...body,updated_at:new Date().toISOString()}).eq("id",target):await db.from("nasheeds").insert(body);
+  if(r.error)throw r.error;await loadTracks()}
+function flash(m){$("status").innerHTML=`<div class="notice">${esc(m)}</div>`;$("status").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{if(status==="ready")$("status").innerHTML=""},6000)}
+function renderReview(){$("revBtn").hidden=!admin;$("revN").textContent=subs.length;
+  if(!admin){$("review").hidden=true;return}
+  $("revList").innerHTML=subs.length?subs.map(x=>{const tgt=x.target&&items.find(t=>t.id===x.target);
+    return `<div class="rv"><div><h4>${esc(x.title)}${tgt?`<span class="badge">تعديل على «${esc(tgt.title)}»</span>`:`<span class="badge">جديدة</span>`}</h4>
+    <div class="meta">${esc(x.artist||"بدون منشد")} · ${catOf(x.cat)[1]} · ${/^https:\/\//i.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(platform(x.url))}</a>`:"بدون رابط"}</div>
+    ${x.note?`<div class="meta">${esc(x.note)}</div>`:""}${x.lyrics?`<pre>${esc(x.lyrics)}</pre>`:""}</div>
+    <div class="rvacts"><button class="ok" data-a="ok" data-id="${esc(x.id)}" type="button">اعتماد</button><button data-a="ed" data-id="${esc(x.id)}" type="button">مراجعة وتعديل</button><button data-a="no" data-id="${esc(x.id)}" type="button">رفض</button></div></div>`}).join(""):`<div class="meta">مفيش طلبات جديدة.</div>`}
+$("revBtn").onclick=()=>{$("review").hidden=!$("review").hidden};
+let rpend=null;
+$("revList").addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const x=subs.find(s=>s.id===b.dataset.id);if(!x)return;
+  if(b.dataset.a==="ed"){openForm(null,x);return}
+  if(b.dataset.a==="no"&&rpend!==b){rpend=b;b.textContent="متأكد؟";return}
+  b.disabled=true;try{if(b.dataset.a==="ok"){const {id,target,status:st,created_at,createdAt,...body}=x;await publishTrack(body,target,by)}
+    await markHandled(x,b.dataset.a)}catch{b.textContent="حصلت مشكلة";b.disabled=false}});
+let pending=null;
+$("list").addEventListener("click",async e=>{const ar=e.target.closest("button.who");if(ar){$("q").value=ar.dataset.artist;$("sort").value="az";render();$("q").scrollIntoView({block:"center"});return}
+  const ed=e.target.closest(".edit");if(ed){const t=items.find(x=>x.id===ed.dataset.id);if(t)openForm(t);return}
+  const b=e.target.closest(".del");if(!b)return;
+  if(pending!==b){if(pending){pending.textContent="حذف"}pending=b;b.textContent="متأكد؟ اضغط تاني";return}
+  pending=null;b.disabled=true;try{const {error}=await db.from("nasheeds").delete().eq("id",b.dataset.id);if(error)throw error;await loadTracks()}catch{b.textContent="ما اتحذفش";b.disabled=false}});
+
+function norm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
+function linkKey(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,"");
+  if(h==="youtu.be")return"yt:"+x.pathname.slice(1).split("/")[0];
+  if(h==="youtube.com"){const v=x.searchParams.get("v")||(x.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)||[])[1];if(v)return"yt:"+v}
+  return h+x.pathname.replace(/\/$/,"")}catch{return u}}
+function stanzas(text){return String(text||"").split(/\n\s*\n/).map(b=>b.split("\n").map(l=>l.trim()).filter(Boolean)).filter(b=>b.length)}
+function stanzaHTML(lines){
+  const pair=lines.length>1&&lines.length%2===0&&lines.every(l=>l.length<=60);
+  if(!pair)return lines.map(l=>`<div class="line">${esc(l)}</div>`).join("");
+  let h="";for(let i=0;i<lines.length;i+=2)h+=`<div class="bayt"><div class="line">${esc(lines[i])}</div><div class="line">${esc(lines[i+1])}</div></div>`;return h}
+function ytEmbed(u){const k=linkKey(u);if(!k.startsWith("yt:"))return"";const v=k.slice(3);if(!/^[A-Za-z0-9_-]{6,20}$/.test(v))return"";return `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="مشغل الأنشودة" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
+let cur=null;
+function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&&items.find(x=>x.id===m[1]);
+  if(!t){cur=null;$("reader").hidden=true;$("reader").innerHTML="";$("show").hidden=true;document.body.style.overflow="";return}
+  cur=t;const c=catOf(t.cat),ok=/^https:\/\//i.test(t.url||"");
+  $("reader").innerHTML=`<div class="rhead band"><div class="wrap">
+    <div class="rtop"><button class="pill" id="rBack" type="button">→ رجوع للمكتبة</button><span class="tag" style="--c:${c[2]};color:var(--paper)">${c[1]}</span></div>
+    <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
+    <div class="rbar">${ok?`<a class="pill solid" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:""}
+    ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button>`:""}
+    <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button></div></div></div>
+    <div class="band"><div class="wrap">${ytEmbed(t.url)}${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
+    ${t.lyrics?`<div class="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join("")}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
+    </div></div>`;
+  if($("reader").hidden){$("reader").hidden=false;$("reader").scrollTop=0}
+  document.body.style.overflow="hidden";
+  $("rBack").onclick=closeReader;
+  if(t.lyrics){$("rShow").onclick=openShow;$("rCopy").onclick=e=>copy(t.title+(t.artist?" - "+t.artist:"")+"\n\n"+t.lyrics,e.target,"نسخ الكلمات")}
+  $("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة")}
+function closeReader(){try{history.pushState("",document.title,location.pathname+location.search)}catch{location.hash=""}route()}
+async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent="اتنسخ ✓"}catch{btn.textContent="ما اتنسخش"}setTimeout(()=>{btn.textContent=label},1800)}
+window.addEventListener("hashchange",route);
+let si=0,fs=48;
+function drawShow(){const st=stanzas(cur.lyrics);si=Math.max(0,Math.min(si,st.length-1));
+  $("shText").innerHTML=stanzaHTML(st[si]);$("shTitle").textContent=cur.title;$("shPos").textContent=(si+1)+" / "+st.length;
+  $("shText").style.setProperty("--fs",fs+"px");$("shPrev").disabled=si===0;$("shNext").disabled=si===st.length-1}
+function openShow(){if(!cur||!cur.lyrics)return;si=0;fs=Math.round(Math.min(64,Math.max(28,innerWidth/26)));$("show").hidden=false;drawShow();
+  try{$("show").requestFullscreen?.().catch(()=>{})}catch{}}
+function closeShow(){$("show").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}}
+$("shNext").onclick=()=>{si++;drawShow()};$("shPrev").onclick=()=>{si--;drawShow()};$("shClose").onclick=closeShow;
+$("fsUp").onclick=()=>{fs=Math.min(120,fs+6);drawShow()};$("fsDown").onclick=()=>{fs=Math.max(20,fs-6);drawShow()};
+document.addEventListener("keydown",e=>{if($("show").hidden){if(e.key==="Escape"&&!$("reader").hidden)closeReader();return}
+  if(e.key==="ArrowLeft"||e.key===" "||e.key==="PageDown"){e.preventDefault();si++;drawShow()}
+  else if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();si--;drawShow()}
+  else if(e.key==="Escape")closeShow()});
+
+const pick=r=>({id:r.id,title:r.title,artist:r.artist||"",cat:r.cat,url:r.url,note:r.note||"",lyrics:r.lyrics||"",createdAt:Date.parse(r.created_at)});
+async function loadTracks(){const {data,error}=await db.from("nasheeds").select("*").order("created_at",{ascending:false}).limit(2000);
+  if(error){status="error";render();return}status="ready";items=data.map(pick);render();renderReview();
+  if(!$("show").hidden){const id=cur&&cur.id;cur=items.find(x=>x.id===id)||cur;drawShow()}else route()}
+async function loadSubs(){if(!admin){subs=[];renderReview();return}
+  const {data}=await db.from("submissions").select("*").eq("status","pending").order("created_at",{ascending:true});
+  subs=(data||[]).map(r=>({...pick(r),target:r.target||""}));renderReview()}
+async function checkAdmin(){const {data:{session}}=await db.auth.getSession();me=session?.user?.id||null;
+  if(me){const {data}=await db.rpc("is_admin");admin=!!data}else admin=false;
+  $("admToggle").textContent=me?(admin?"تسجيل خروج (مسؤول)":"تسجيل خروج"):"دخول المسؤولين";$("admForm").hidden=true;render();await loadSubs()}
+$("admToggle").onclick=async()=>{if(me){await db.auth.signOut();await checkAdmin();return}$("admForm").hidden=!$("admForm").hidden};
+$("admForm").addEventListener("submit",async e=>{e.preventDefault();$("admErr").textContent="";
+  const {error}=await db.auth.signInWithPassword({email:$("admEmail").value.trim(),password:$("admPass").value});
+  if(error){$("admErr").textContent="الإيميل أو الباسورد غلط";return}$("admPass").value="";await checkAdmin()});
+render();
+(async()=>{
+  const C=window.SADA_CONFIG||{};
+  if(!window.supabase||!C.url||!C.anonKey||C.url.includes("YOUR_")){status="offline";render();return}
+  db=window.supabase.createClient(C.url,C.anonKey);
+  await checkAdmin();await loadTracks();
+})();
+}
+</script>
+</body>
+</html>
