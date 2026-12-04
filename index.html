@@ -7,7 +7,18 @@
 <meta name="description" content="صدى: مكتبة مفتوحة للأناشيد بروابطها وكلماتها المشكّلة.">
 <meta property="og:title" content="صدى · مكتبة الأناشيد">
 <meta property="og:description" content="مكتبة مفتوحة للأناشيد بروابطها وكلماتها المشكّلة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sada-nasheed.github.io/">
+<meta property="og:image" content="https://sada-nasheed.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صدى">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d2e'/%3E%3Ccircle cx='22' cy='34' r='9' fill='%23f4efe4'/%3E%3Ccircle cx='42' cy='34' r='9' fill='%23f4efe4'/%3E%3Crect x='10' y='12' width='44' height='8' rx='3' fill='%23c8102e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -296,7 +307,7 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
     <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
     <div class="rbar">${ok?`<a class="pill solid" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:""}
     ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button>`:""}
-    <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button></div></div></div>
+    <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button><a class="pill" id="rWa" href="https://wa.me/?text=${encodeURIComponent(t.title+(t.artist?" · "+t.artist:"")+" | صدى\n"+location.href)}" target="_blank" rel="noopener">مشاركة على واتساب</a>${navigator.share?`<button class="pill" id="rShare" type="button">مشاركة…</button>`:""}</div></div></div>
     <div class="band"><div class="wrap">${ytEmbed(t.url)}${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
     ${t.lyrics?`<div class="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join("")}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
     </div></div>`;
@@ -304,7 +315,8 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
   document.body.style.overflow="hidden";
   $("rBack").onclick=closeReader;
   if(t.lyrics){$("rShow").onclick=openShow;$("rCopy").onclick=e=>copy(t.title+(t.artist?" - "+t.artist:"")+"\n\n"+t.lyrics,e.target,"نسخ الكلمات")}
-  $("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة")}
+  $("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة");
+  if($("rShare"))$("rShare").onclick=()=>navigator.share({title:t.title+" | صدى",text:t.title+(t.artist?" · "+t.artist:""),url:location.href}).catch(()=>{})}
 function closeReader(){try{history.pushState("",document.title,location.pathname+location.search)}catch{location.hash=""}route()}
 async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent="اتنسخ ✓"}catch{btn.textContent="ما اتنسخش"}setTimeout(()=>{btn.textContent=label},1800)}
 window.addEventListener("hashchange",route);
@@ -343,6 +355,7 @@ render();
   db=window.supabase.createClient(C.url,C.anonKey);
   await checkAdmin();await loadTracks();
 })();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
 </body>
