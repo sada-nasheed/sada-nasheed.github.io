@@ -46,3 +46,12 @@ create policy "admins update submissions" on public.submissions for update to au
 create policy "admins delete submissions" on public.submissions for delete to authenticated using (public.is_admin());
 
 create policy "admins see admins" on public.admins for select to authenticated using (public.is_admin());
+
+-- API access (needed when "Grant API access to new tables automatically" is off)
+grant usage on schema public to anon, authenticated;
+grant select on public.nasheeds to anon, authenticated;
+grant insert, update, delete on public.nasheeds to authenticated;
+grant insert on public.submissions to anon, authenticated;
+grant select, update, delete on public.submissions to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
