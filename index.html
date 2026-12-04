@@ -110,6 +110,7 @@ button.who:hover{color:var(--green2);text-decoration:underline}
 .rbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .pill{font:700 15px/1 inherit;font-family:inherit;border-radius:999px;padding:11px 16px;min-height:42px;cursor:pointer;border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);background:transparent;color:var(--paper);text-decoration:none;display:inline-flex;align-items:center}
 .pill.solid{background:var(--red);border-color:var(--red);color:#fff}
+.aud{max-width:760px;margin:0 auto 28px}.aud audio{width:100%;display:block}
 .yt{max-width:760px;margin:0 auto 28px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.yt iframe{width:100%;height:100%;border:0;display:block}
 .poem{max-width:900px;margin-inline:auto;font:400 clamp(20px,2.4vw,26px)/2.1 Amiri,"Traditional Arabic",serif}
 .stanza{margin:0 0 1.6em}
@@ -235,7 +236,7 @@ $("q").addEventListener("input",render);$("sort").addEventListener("change",rend
 
 function platform(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
   if(/youtu\.?be/.test(h))return"يوتيوب";if(h.includes("soundcloud"))return"ساوندكلاود";if(h.includes("spotify"))return"سبوتيفاي";
-  if(h.includes("anghami"))return"أنغامي";if(h.includes("instagram"))return"إنستغرام";if(h.includes("tiktok"))return"تيك توك";if(h.includes("drive.google"))return"جوجل درايف";if(h.includes("apple"))return"آبل ميوزك";return h}catch{return""}}
+  if(h.includes("anghami"))return"أنغامي";if(h.includes("instagram"))return"إنستغرام";if(h.includes("tiktok"))return"تيك توك";if(h.endsWith("archive.org"))return"أرشيف الإنترنت";if(h.includes("drive.google"))return"جوجل درايف";if(h.includes("apple"))return"آبل ميوزك";return h}catch{return""}}
 
 function render(){
   const q=$("q").value.trim().toLowerCase();
@@ -318,7 +319,25 @@ function norm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u064
 function linkKey(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,"");
   if(h==="youtu.be")return"yt:"+x.pathname.slice(1).split("/")[0];
   if(h==="youtube.com"){const v=x.searchParams.get("v")||(x.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)||[])[1];if(v)return"yt:"+v}
+  if(/(^|\.)archive\.org$/.test(h)){const a=iaParts(u);if(a)return"ia:"+a.id+(a.file?"/"+a.file:"")}
   return h+x.pathname.replace(/\/$/,"")}catch{return u}}
+// archive.org: https://archive.org/details/ID[/FILE] or /download/ID/FILE
+function iaParts(u){try{const x=new URL(u);if(!/(^|\.)archive\.org$/.test(x.hostname))return null;
+  const m=x.pathname.match(/^\/(?:details|download|embed)\/([A-Za-z0-9._-]+)(?:\/(.+))?$/);if(!m)return null;
+  return{id:m[1],file:m[2]?decodeURIComponent(m[2]).replace(/\/$/,""):""}}catch{return null}}
+const AUDIO=/\.(mp3|m4a|ogg|opus|wav|aac|flac)$/i;
+function audioEmbed(u){const a=iaParts(u);
+  if(a&&a.file&&AUDIO.test(a.file))return `<div class="aud"><audio controls preload="metadata" src="https://archive.org/download/${a.id}/${a.file.split("/").map(encodeURIComponent).join("/")}"></audio></div>`;
+  if(a)return `<div class="aud" data-ia="${esc(a.id)}"><div class="meta">جاري تحميل المشغل…</div></div>`;
+  try{const x=new URL(u);if(x.protocol==="https:"&&AUDIO.test(x.pathname))return `<div class="aud"><audio controls preload="metadata" src="${esc(u)}"></audio></div>`}catch{}
+  return""}
+// For a details/ID link without a file name, ask archive.org which audio files the item has.
+async function fillIA(){const box=document.querySelector(".aud[data-ia]");if(!box)return;const id=box.dataset.ia;
+  try{const r=await fetch("https://archive.org/metadata/"+encodeURIComponent(id));const j=await r.json();
+    const fs=(j.files||[]).filter(f=>AUDIO.test(f.name||"")&&f.source!=="metadata");
+    const best=fs.find(f=>/mp3$/i.test(f.name)&&f.source==="original")||fs.find(f=>/mp3$/i.test(f.name))||fs[0];
+    if(!best)throw 0;box.innerHTML=`<audio controls preload="metadata" src="https://archive.org/download/${encodeURIComponent(id)}/${best.name.split("/").map(encodeURIComponent).join("/")}"></audio>`}
+  catch{box.innerHTML=`<iframe src="https://archive.org/embed/${encodeURIComponent(id)}" title="مشغل الأنشودة" loading="lazy" style="width:100%;height:140px;border:0"></iframe>`}}
 function stanzas(text){return String(text||"").split(/\n\s*\n/).map(b=>b.split("\n").map(l=>l.trim()).filter(Boolean)).filter(b=>b.length)}
 function stanzaHTML(lines){
   const pair=lines.length>1&&lines.length%2===0&&lines.every(l=>l.length<=60);
@@ -335,14 +354,14 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
     <div class="rbar">${ok?`<a class="pill solid" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:""}
     ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button>`:""}
     <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button><a class="pill" id="rWa" href="https://wa.me/?text=${encodeURIComponent(t.title+(t.artist?" · "+t.artist:"")+" | صدى\n"+location.href)}" target="_blank" rel="noopener">مشاركة على واتساب</a>${navigator.share?`<button class="pill" id="rShare" type="button">مشاركة…</button>`:""}</div></div></div>
-    <div class="band"><div class="wrap">${ytEmbed(t.url)}${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
+    <div class="band"><div class="wrap">${ytEmbed(t.url)||audioEmbed(t.url)}${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
     ${t.lyrics?`<div class="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join("")}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
     </div></div>`;
   if($("reader").hidden){$("reader").hidden=false;$("reader").scrollTop=0}
   document.body.style.overflow="hidden";
   $("rBack").onclick=closeReader;
   if(t.lyrics){$("rShow").onclick=openShow;$("rCopy").onclick=e=>copy(t.title+(t.artist?" - "+t.artist:"")+"\n\n"+t.lyrics,e.target,"نسخ الكلمات")}
-  $("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة");
+  fillIA();$("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة");
   if($("rShare"))$("rShare").onclick=()=>navigator.share({title:t.title+" | صدى",text:t.title+(t.artist?" · "+t.artist:""),url:location.href}).catch(()=>{})}
 function closeReader(){try{history.pushState("",document.title,location.pathname+location.search)}catch{location.hash=""}route()}
 async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent="اتنسخ ✓"}catch{btn.textContent="ما اتنسخش"}setTimeout(()=>{btn.textContent=label},1800)}
