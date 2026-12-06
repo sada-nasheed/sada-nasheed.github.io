@@ -123,7 +123,8 @@ button.who:hover{color:var(--green2);text-decoration:underline}
 .poem{--k:0;max-width:900px;margin-inline:auto;font:400 calc(clamp(22px,2.6vw,30px) + var(--k)*3px)/2.15 Amiri,"Traditional Arabic",serif;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,44px) clamp(14px,4vw,48px)}
 .orn{text-align:center;color:var(--gold);font-size:.8em;margin:-.6em 0 .6em;opacity:.8}
 .plh{max-width:760px;margin:36px auto 10px;font-weight:700;color:var(--mute);font-size:15px}
-.fsz{display:inline-flex;gap:6px}
+.fsz{display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);border-radius:999px;min-height:42px;color:var(--paper);font-size:15px;font-weight:700}
+.fsz>span{padding:0 4px}.fsz button{background:none;border:0;color:inherit;font-family:inherit;font-size:24px;font-weight:700;line-height:1;width:42px;height:42px;cursor:pointer;border-radius:50%}.fsz button:hover{background:color-mix(in srgb,var(--paper) 15%,transparent)}
 .exc{display:grid;gap:2px;font:400 19px/1.9 Amiri,serif;color:var(--ink);text-decoration:none;border-inline-start:3px solid var(--c);padding:4px 12px;margin:4px 0;background:color-mix(in srgb,var(--c) 6%,transparent);border-radius:8px 0 0 8px}
 .exc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exc:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
@@ -222,7 +223,7 @@ footer{color:var(--mute);font-size:14px}
 </main>
 <section id="reader" hidden aria-label="صفحة الأنشودة"></section>
 <div id="show" hidden role="dialog" aria-label="وضع العرض">
-  <div class="shbar"><span id="shTitle"></span><span class="row"><button class="pill" id="fsDown" type="button">أ−</button><button class="pill" id="fsUp" type="button">أ+</button><button class="pill" id="shClose" type="button">خروج ✕</button></span></div>
+  <div class="shbar"><span id="shTitle"></span><span class="row"><span class="fsz" role="group" aria-label="حجم الخط"><button id="fsDown" type="button" aria-label="تصغير الخط" title="تصغير الخط">−</button><span>حجم الخط</span><button id="fsUp" type="button" aria-label="تكبير الخط" title="تكبير الخط">+</button></span><button class="pill" id="shClose" type="button">خروج ✕</button></span></div>
   <div class="st" id="shText"></div>
 </div>
 <footer class="band"><div class="wrap">صدى، مكتبة أناشيد مشتركة: أي حد يقدر يقترح أنشودة، والمسؤولين بيراجعوها قبل ما تظهر.
@@ -391,7 +392,7 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
     <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
     ${ok?`<div class="rlinks"><div class="lh">استمع:</div><div class="row2">${iconLinks(t,"plink")}</div></div>`:""}
     <div class="rbar">
-    ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button><span class="fsz"><button class="pill" id="rSm" type="button" aria-label="تصغير الخط">أ−</button><button class="pill" id="rLg" type="button" aria-label="تكبير الخط">أ+</button></span>`:""}
+    ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button><span class="fsz" role="group" aria-label="حجم الخط"><button id="rSm" type="button" aria-label="تصغير الخط" title="تصغير الخط">−</button><span>حجم الخط</span><button id="rLg" type="button" aria-label="تكبير الخط" title="تكبير الخط">+</button></span>`:""}
     <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button><a class="pill" id="rWa" href="https://wa.me/?text=${encodeURIComponent(t.title+(t.artist?" · "+t.artist:"")+" | صدى\n"+location.href)}" target="_blank" rel="noopener">مشاركة على واتساب</a>${navigator.share?`<button class="pill" id="rShare" type="button">مشاركة…</button>`:""}</div></div></div>
     <div class="band"><div class="wrap">${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
     ${t.lyrics?`<div class="poem" id="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join(`<div class="orn" aria-hidden="true">۞</div>`)}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
