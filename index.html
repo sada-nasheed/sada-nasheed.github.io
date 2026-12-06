@@ -230,8 +230,8 @@ footer{color:var(--mute);font-size:14px}
   <div class="shbar"><span id="shTitle"></span><span class="row"><span class="fsz" role="group" aria-label="حجم الخط"><button id="fsDown" type="button" aria-label="تصغير الخط" title="تصغير الخط">−</button><span>حجم الخط</span><button id="fsUp" type="button" aria-label="تكبير الخط" title="تكبير الخط">+</button></span><button class="pill" id="shClose" type="button">خروج ✕</button></span></div>
   <div class="st" id="shText"></div>
 </div>
-<footer class="band"><div class="wrap">صدى، كلمات أناشيد مشتركة: أي حد يقدر يقترح أنشودة، والمسؤولين بيراجعوها قبل ما تظهر.
-<div><button class="linkbtn" id="admToggle" type="button">دخول المسؤولين</button></div>
+<footer class="band"><div class="wrap"><b>صدى</b> · كلمات الأناشيد صحيحة ومشكّلة في مكان واحد.<br>عندك أنشودة مش موجودة أو لقيت غلط في الكلمات؟ ابعتها من «أضف أنشودة» أو «اقترح تعديل»، وفريق صدى هيراجعها وينشرها.
+<div id="admBox" hidden><button class="linkbtn" id="admToggle" type="button">دخول المسؤولين</button></div>
 <form class="adm" id="admForm" hidden><input id="admEmail" type="email" placeholder="الإيميل" autocomplete="username" required><input id="admPass" type="password" placeholder="الباسورد" autocomplete="current-password" required><button class="btn" type="submit">دخول</button><span class="err" id="admErr"></span></form>
 </div></footer>
 
@@ -443,7 +443,10 @@ async function loadSubs(){if(!admin){subs=[];renderReview();return}
   subs=(data||[]).map(r=>({...pick(r),target:r.target||""}));renderReview()}
 async function checkAdmin(){const {data:{session}}=await db.auth.getSession();me=session?.user?.id||null;
   if(me){const {data}=await db.rpc("is_admin");admin=!!data}else admin=false;
-  $("admToggle").textContent=me?(admin?"تسجيل خروج (مسؤول)":"تسجيل خروج"):"دخول المسؤولين";$("admForm").hidden=true;render();await loadSubs()}
+  $("admToggle").textContent=me?(admin?"تسجيل خروج (مسؤول)":"تسجيل خروج"):"دخول المسؤولين";$("admForm").hidden=true;admVis();render();await loadSubs()}
+// The admin sign-in is hidden from visitors; admins open it at sada-nasheed.github.io/#admin
+function admVis(){const a=location.hash==="#admin";$("admBox").hidden=!(me||a);if(a&&!me){$("admForm").hidden=false;$("admEmail").focus({preventScroll:true});$("admForm").scrollIntoView({block:"center"})}}
+window.addEventListener("hashchange",admVis);admVis();
 $("admToggle").onclick=async()=>{if(me){await db.auth.signOut();await checkAdmin();return}$("admForm").hidden=!$("admForm").hidden};
 $("admForm").addEventListener("submit",async e=>{e.preventDefault();$("admErr").textContent="";
   const {error}=await db.auth.signInWithPassword({email:$("admEmail").value.trim(),password:$("admPass").value});
