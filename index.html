@@ -111,11 +111,11 @@ button.who:hover{color:var(--green2);text-decoration:underline}
 .pill{font:700 15px/1 inherit;font-family:inherit;border-radius:999px;padding:11px 16px;min-height:42px;cursor:pointer;border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);background:transparent;color:var(--paper);text-decoration:none;display:inline-flex;align-items:center}
 .pill.solid{background:var(--red);border-color:var(--red);color:#fff}
 .aud{max-width:760px;margin:0 auto 28px}.aud audio{width:100%;display:block}.aud iframe{width:100%;border:0;display:block;border-radius:12px}.aud .sc{height:166px}.aud .sp{height:152px}
-.ilinks{display:flex;gap:6px;flex-wrap:wrap}
+.ilinks{display:grid;gap:4px}.lh{font-size:14px;font-weight:700;color:var(--mute)}.row2{display:flex;gap:6px;flex-wrap:wrap}
 .ilink{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--b) 12%,var(--card));border:1px solid color-mix(in srgb,var(--b) 35%,transparent);transition:transform .15s}
 .ilink:hover{transform:scale(1.08);background:color-mix(in srgb,var(--b) 22%,var(--card))}
 .ilink svg{width:20px;height:20px;fill:var(--b)}
-.rlinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}.rlinks>span{font-size:15px;opacity:.85}
+.rlinks{display:grid;gap:8px;margin-top:16px}.rlinks .lh{font-size:16px;color:var(--paper);opacity:.85}.rlinks .row2{gap:8px}
 .plink{display:inline-flex;align-items:center;gap:8px;background:var(--paper);color:#1c231f;border-radius:999px;padding:8px 14px 8px 12px;min-height:42px;text-decoration:none;font-weight:700;font-size:15px}
 .plink svg{width:20px;height:20px;fill:var(--b)}.plink:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 50%,transparent)}
 @media (prefers-color-scheme:dark){.ilink svg,.plink svg{fill:color-mix(in srgb,var(--b) 70%,#fff)}}
@@ -272,7 +272,7 @@ function render(){
       <div class="tags">${tagHTML(t)}</div>
       ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
       ${t.lyrics?`<a class="exc" href="#n-${esc(t.id)}">${excerpt(t.lyrics,nq)}</a><a class="lyrbtn" href="#n-${esc(t.id)}">اقرأ الكلمات كاملة ←</a>`:`<div class="nolyr">لسه مفيش كلمات${db?" · تقدر تضيفها من «"+(admin?"تعديل":"اقترح تعديل")+"»":""}</div>`}</div>
-      <div class="acts">${ok?`<div class="ilinks">${iconLinks(t,"ilink")}</div>`:"<span></span>"}${mine?`<span><button class="del edit" data-id="${esc(t.id)}" type="button">تعديل</button><button class="del" data-id="${esc(t.id)}" type="button">حذف</button></span>`:(db?`<button class="del edit" data-id="${esc(t.id)}" type="button">اقترح تعديل</button>`:"")}</div></article>`}).join("");
+      <div class="acts">${ok?`<div class="ilinks"><div class="lh">استمع:</div><div class="row2">${iconLinks(t,"ilink")}</div></div>`:"<span></span>"}${mine?`<span><button class="del edit" data-id="${esc(t.id)}" type="button">تعديل</button><button class="del" data-id="${esc(t.id)}" type="button">حذف</button></span>`:(db?`<button class="del edit" data-id="${esc(t.id)}" type="button">اقترح تعديل</button>`:"")}</div></article>`}).join("");
   $("empty").hidden=!(status==="ready"&&shown.length===0);
   if(status==="ready"&&items.length&&!shown.length)$("empty").innerHTML="<b>مفيش نتائج</b>جرّب كلمة بحث أو تصنيف تاني.";
   else $("empty").innerHTML="<b>المكتبة لسه فاضية</b>ابدأ بإضافة أول أنشودة من زرار «أضف أنشودة» فوق.";
@@ -389,7 +389,7 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
   $("reader").innerHTML=`<div class="rhead band"><div class="wrap">
     <div class="rtop"><button class="pill" id="rBack" type="button">→ رجوع للمكتبة</button><span class="tags">${tagHTML(t)}</span></div>
     <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
-    ${ok?`<div class="rlinks"><span>استمع على:</span>${iconLinks(t,"plink")}</div>`:""}
+    ${ok?`<div class="rlinks"><div class="lh">استمع:</div><div class="row2">${iconLinks(t,"plink")}</div></div>`:""}
     <div class="rbar">
     ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button><span class="fsz"><button class="pill" id="rSm" type="button" aria-label="تصغير الخط">أ−</button><button class="pill" id="rLg" type="button" aria-label="تكبير الخط">أ+</button></span>`:""}
     <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button><a class="pill" id="rWa" href="https://wa.me/?text=${encodeURIComponent(t.title+(t.artist?" · "+t.artist:"")+" | صدى\n"+location.href)}" target="_blank" rel="noopener">مشاركة على واتساب</a>${navigator.share?`<button class="pill" id="rShare" type="button">مشاركة…</button>`:""}</div></div></div>
