@@ -103,7 +103,7 @@ button.who{background:none;border:0;padding:0;font:inherit;font-size:15px;color:
 button.who:hover{color:var(--green2);text-decoration:underline}
 .lyrbtn{font-weight:700;font-size:15px;color:var(--green2);text-decoration:none;padding:6px 0;justify-self:start}
 #reader{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
-.rhead{background:var(--green);color:var(--paper);padding-block:20px 26px}
+.rhead{background:var(--green);color:var(--paper);padding-block:16px 20px}
 .rtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .rhead h2{font:700 clamp(30px,5vw,48px)/1.2 "Aref Ruqaa",sans-serif;margin:0}
 .rhead .who2{font-size:18px;opacity:.9;margin-top:6px}
@@ -112,7 +112,15 @@ button.who:hover{color:var(--green2);text-decoration:underline}
 .pill.solid{background:var(--red);border-color:var(--red);color:#fff}
 .aud{max-width:760px;margin:0 auto 28px}.aud audio{width:100%;display:block}
 .yt{max-width:760px;margin:0 auto 28px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.yt iframe{width:100%;height:100%;border:0;display:block}
-.poem{max-width:900px;margin-inline:auto;font:400 clamp(20px,2.4vw,26px)/2.1 Amiri,"Traditional Arabic",serif}
+.poem{--k:0;max-width:900px;margin-inline:auto;font:400 calc(clamp(22px,2.6vw,30px) + var(--k)*3px)/2.15 Amiri,"Traditional Arabic",serif;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,44px) clamp(14px,4vw,48px)}
+.orn{text-align:center;color:var(--gold);font-size:.8em;margin:-.6em 0 .6em;opacity:.8}
+.plh{max-width:760px;margin:36px auto 10px;font-weight:700;color:var(--mute);font-size:15px}
+.fsz{display:inline-flex;gap:6px}
+.exc{display:grid;gap:2px;font:400 19px/1.9 Amiri,serif;color:var(--ink);text-decoration:none;border-inline-start:3px solid var(--c);padding:4px 12px;margin:4px 0;background:color-mix(in srgb,var(--c) 6%,transparent);border-radius:8px 0 0 8px}
+.exc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exc:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.nolyr{font-size:14px;color:var(--mute);font-style:italic}
+.onlyl{display:inline-flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;min-height:44px}.onlyl input{width:18px;height:18px;min-height:0;accent-color:var(--green2)}
 .stanza{margin:0 0 1.6em}
 .bayt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 3em;text-align:center}
 .line{text-align:center;white-space:pre-wrap}
@@ -174,6 +182,7 @@ footer{color:var(--mute);font-size:14px}
     <div class="row">
       <input id="q" type="search" placeholder="ابحث باسم الأنشودة أو المنشد أو بكلمة منها…" aria-label="بحث">
       <select id="artistF" aria-label="المنشد"><option value="">كل المنشدين</option></select>
+      <label class="onlyl"><input type="checkbox" id="onlyL"> اللي ليها كلمات بس</label>
       <select id="sort" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="az">أبجدياً</option><option value="artist">حسب المنشد</option></select>
       <button class="btn" id="openForm" type="button">+ أضف أنشودة</button>
       <button class="btn ghost" id="revBtn" type="button" hidden>طلبات المراجعة <span id="revN">0</span></button>
@@ -232,7 +241,7 @@ $("fTopics").innerHTML=CATS.map(c=>`<label class="ck"><input type="checkbox" nam
 $("fMoods").innerHTML=MOODS.map(m=>`<label class="ck"><input type="checkbox" name="md" value="${m[0]}">${m[1]}</label>`).join("");
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;$("chips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 $("mchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mood=b.dataset.m;$("mchips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-$("q").addEventListener("input",render);$("sort").addEventListener("change",render);$("artistF").addEventListener("change",render);
+$("q").addEventListener("input",render);$("sort").addEventListener("change",render);$("artistF").addEventListener("change",render);$("onlyL").addEventListener("change",render);
 
 function platform(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
   if(/youtu\.?be/.test(h))return"يوتيوب";if(h.includes("soundcloud"))return"ساوندكلاود";if(h.includes("spotify"))return"سبوتيفاي";
@@ -244,7 +253,7 @@ function render(){
   const af=$("artistF").value;
   {const cnt={};items.forEach(t=>{const a=(t.artist||"").trim();if(a)cnt[a]=(cnt[a]||0)+1});const names=Object.keys(cnt).sort((a,b)=>norm(a).localeCompare(norm(b),"ar"));
    $("artistF").innerHTML=`<option value="">كل المنشدين (${names.length})</option>`+names.map(a=>`<option value="${esc(a)}"${a===af?" selected":""}>${esc(a)} (${cnt[a]})</option>`).join("");if(af&&!cnt[af])$("artistF").value=""}
-  const shown=items.filter(t=>(!af||(t.artist||"").trim()===af)&&(!cat||t.topics.includes(cat))&&(!mood||t.moods.includes(mood))&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
+  const shown=items.filter(t=>(!$("onlyL").checked||t.lyrics)&&(!af||(t.artist||"").trim()===af)&&(!cat||t.topics.includes(cat))&&(!mood||t.moods.includes(mood))&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
   if(srt==="az")shown.sort((a,b)=>norm(a.title).localeCompare(norm(b.title),"ar"));
   if(srt==="artist")shown.sort((a,b)=>norm(a.artist||"ي").localeCompare(norm(b.artist||"ي"),"ar")||norm(a.title).localeCompare(norm(b.title),"ar"));
   $("sTotal").textContent=items.length;$("sN").textContent=new Set(items.map(t=>(t.artist||"").trim()).filter(Boolean)).size;$("sS").textContent=items.filter(t=>t.lyrics).length;
@@ -253,7 +262,7 @@ function render(){
       <h3><a class="tl" href="#n-${esc(t.id)}">${esc(t.title)}</a></h3>${t.artist?`<button class="who" data-artist="${esc(t.artist)}" type="button">${esc(t.artist)}</button>`:""}
       <div class="tags">${tagHTML(t)}${ok?`<span class="tag">${esc(platform(t.url))}</span>`:""}</div>
       ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
-      ${t.lyrics?`<a class="lyrbtn" href="#n-${esc(t.id)}">اقرأ الكلمات ←</a>`:""}</div>
+      ${t.lyrics?`<a class="exc" href="#n-${esc(t.id)}">${excerpt(t.lyrics,nq)}</a><a class="lyrbtn" href="#n-${esc(t.id)}">اقرأ الكلمات كاملة ←</a>`:`<div class="nolyr">لسه مفيش كلمات${db?" · تقدر تضيفها من «"+(admin?"تعديل":"اقترح تعديل")+"»":""}</div>`}</div>
       <div class="acts">${ok?`<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:"<span></span>"}${mine?`<span><button class="del edit" data-id="${esc(t.id)}" type="button">تعديل</button><button class="del" data-id="${esc(t.id)}" type="button">حذف</button></span>`:(db?`<button class="del edit" data-id="${esc(t.id)}" type="button">اقترح تعديل</button>`:"")}</div></article>`}).join("");
   $("empty").hidden=!(status==="ready"&&shown.length===0);
   if(status==="ready"&&items.length&&!shown.length)$("empty").innerHTML="<b>مفيش نتائج</b>جرّب كلمة بحث أو تصنيف تاني.";
@@ -338,6 +347,10 @@ async function fillIA(){const box=document.querySelector(".aud[data-ia]");if(!bo
     const best=fs.find(f=>/mp3$/i.test(f.name)&&f.source==="original")||fs.find(f=>/mp3$/i.test(f.name))||fs[0];
     if(!best)throw 0;box.innerHTML=`<audio controls preload="metadata" src="https://archive.org/download/${encodeURIComponent(id)}/${best.name.split("/").map(encodeURIComponent).join("/")}"></audio>`}
   catch{box.innerHTML=`<iframe src="https://archive.org/embed/${encodeURIComponent(id)}" title="مشغل الأنشودة" loading="lazy" style="width:100%;height:140px;border:0"></iframe>`}}
+// Card preview: the line that matches the search, otherwise the opening bayt.
+function excerpt(text,nq){const ls=String(text||"").split("\n").map(l=>l.trim()).filter(Boolean);let i=0;
+  if(nq){const k=ls.findIndex(l=>norm(l).includes(nq));if(k>=0)i=k}
+  const pick=nq&&i>0?[ls[i]]:ls.slice(i,i+2);return pick.map(l=>`<span>${esc(l)}</span>`).join("")}
 function stanzas(text){return String(text||"").split(/\n\s*\n/).map(b=>b.split("\n").map(l=>l.trim()).filter(Boolean)).filter(b=>b.length)}
 function stanzaHTML(lines){
   const pair=lines.length>1&&lines.length%2===0&&lines.every(l=>l.length<=60);
@@ -352,17 +365,20 @@ function route(){const m=location.hash.match(/^#n-([A-Za-z0-9_-]+)$/);const t=m&
     <div class="rtop"><button class="pill" id="rBack" type="button">→ رجوع للمكتبة</button><span class="tags">${tagHTML(t)}</span></div>
     <h2>${esc(t.title)}</h2>${t.artist?`<div class="who2">${esc(t.artist)}</div>`:""}
     <div class="rbar">${ok?`<a class="pill solid" href="${esc(t.url)}" target="_blank" rel="noopener">▶ استمع</a>`:""}
-    ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button>`:""}
+    ${t.lyrics?`<button class="pill" id="rShow" type="button">وضع العرض</button><button class="pill" id="rCopy" type="button">نسخ الكلمات</button><span class="fsz"><button class="pill" id="rSm" type="button" aria-label="تصغير الخط">أ−</button><button class="pill" id="rLg" type="button" aria-label="تكبير الخط">أ+</button></span>`:""}
     <button class="pill" id="rLink" type="button">نسخ رابط الصفحة</button><a class="pill" id="rWa" href="https://wa.me/?text=${encodeURIComponent(t.title+(t.artist?" · "+t.artist:"")+" | صدى\n"+location.href)}" target="_blank" rel="noopener">مشاركة على واتساب</a>${navigator.share?`<button class="pill" id="rShare" type="button">مشاركة…</button>`:""}</div></div></div>
-    <div class="band"><div class="wrap">${ytEmbed(t.url)||audioEmbed(t.url)}${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
-    ${t.lyrics?`<div class="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join("")}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
+    <div class="band"><div class="wrap">${t.note?`<div class="rnote">${esc(t.note)}</div>`:""}
+    ${t.lyrics?`<div class="poem" id="poem">${stanzas(t.lyrics).map(s=>`<div class="stanza">${stanzaHTML(s)}</div>`).join(`<div class="orn" aria-hidden="true">۞</div>`)}</div>`:`<div class="empty"><b>لسه مفيش كلمات</b>أي حد يقدر يضيفها من زرار «تعديل» في البطاقة.</div>`}
+    ${(()=>{const pl=ytEmbed(t.url)||audioEmbed(t.url);return pl?`<div class="plh">استمع للأنشودة</div>${pl}`:""})()}
     </div></div>`;
   if($("reader").hidden){$("reader").hidden=false;$("reader").scrollTop=0}
   document.body.style.overflow="hidden";
   $("rBack").onclick=closeReader;
-  if(t.lyrics){$("rShow").onclick=openShow;$("rCopy").onclick=e=>copy(t.title+(t.artist?" - "+t.artist:"")+"\n\n"+t.lyrics,e.target,"نسخ الكلمات")}
+  if(t.lyrics){const setF=d=>{let f=+(lsGet("sadaFs")||0)+d;f=Math.max(-3,Math.min(5,f));lsSet("sadaFs",f);$("poem").style.setProperty("--k",f)};setF(0);
+    $("rSm").onclick=()=>setF(-1);$("rLg").onclick=()=>setF(1);$("rShow").onclick=openShow;$("rCopy").onclick=e=>copy(t.title+(t.artist?" - "+t.artist:"")+"\n\n"+t.lyrics,e.target,"نسخ الكلمات")}
   fillIA();$("rLink").onclick=e=>copy(location.href,e.target,"نسخ رابط الصفحة");
   if($("rShare"))$("rShare").onclick=()=>navigator.share({title:t.title+" | صدى",text:t.title+(t.artist?" · "+t.artist:""),url:location.href}).catch(()=>{})}
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 function closeReader(){try{history.pushState("",document.title,location.pathname+location.search)}catch{location.hash=""}route()}
 async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent="اتنسخ ✓"}catch{btn.textContent="ما اتنسخش"}setTimeout(()=>{btn.textContent=label},1800)}
 window.addEventListener("hashchange",route);
