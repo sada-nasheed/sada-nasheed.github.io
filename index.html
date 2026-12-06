@@ -51,6 +51,7 @@ h1{font:700 clamp(52px,7vw,84px)/1.15 "Aref Ruqaa",sans-serif;margin:0 0 12px}
 .fig{position:relative;aspect-ratio:16/10;max-height:300px;width:100%}
 .fig svg{width:100%;height:100%;display:block}
 .tools{display:grid;gap:14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:14px;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.tools{position:static;gap:10px}#chips,#mchips,#ochips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#chips::-webkit-scrollbar,#mchips::-webkit-scrollbar,#ochips::-webkit-scrollbar{display:none}#chips>*,#mchips>*,#ochips>*{flex:none}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 #q{flex:1 1 220px}
@@ -85,6 +86,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:13px;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--c,var(--mute)) 16%,transparent);color:var(--ink)}
 .tag.mood{background:transparent;border:1px dashed var(--line)}
+.tag.occ{background:color-mix(in srgb,var(--gold) 18%,transparent)}.tag.occ::before{content:"◆ ";color:var(--gold);font-size:.8em}
 .rhead .tag{color:var(--paper);background:color-mix(in srgb,var(--c,#ffffff) 55%,transparent)}.rhead .tag.mood{background:transparent;border-color:color-mix(in srgb,var(--paper) 60%,transparent)}
 .rowlab{font-size:13px;color:var(--mute);min-width:52px}
 .ckset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}.ckset legend{padding:0 6px;font-size:14px}
@@ -199,6 +201,7 @@ footer{color:var(--mute);font-size:14px}
     </div>
     <div class="row" id="chips"></div>
     <div class="row" id="mchips"></div>
+    <div class="row" id="ochips"></div>
   </div>
 
   <form id="form" hidden>
@@ -209,6 +212,7 @@ footer{color:var(--mute);font-size:14px}
     <label>المنشد<input id="fArtist" maxlength="80"></label>
     <fieldset class="full ckset"><legend>الموضوع (اختار واحد أو أكتر)</legend><div id="fTopics" class="cks"></div></fieldset>
     <fieldset class="full ckset"><legend>الطابع (اختياري)</legend><div id="fMoods" class="cks"></div></fieldset>
+    <fieldset class="full ckset"><legend>المناسبة (اختياري، ممكن أكتر من واحدة)</legend><div id="fOccs" class="cks"></div></fieldset>
     <label class="full">ملاحظة (اختياري)<input id="fNote" maxlength="200" placeholder="مثلاً: مناسبة لافتتاح المؤتمر"></label>
     <label class="hp" aria-hidden="true">اتركه فاضي<input id="fHp" tabindex="-1" autocomplete="off"></label>
     <label class="full">كلمات الأنشودة (اختياري)<textarea id="fLyrics" rows="7" maxlength="8000" placeholder="اكتب أو الصق الكلمات هنا، كل بيت في سطر"></textarea></label>
@@ -233,21 +237,27 @@ footer{color:var(--mute);font-size:14px}
 
 <script>
 {
-const CATS=[["palestine","فلسطين","#c8102e"],["yemen","اليمن","#2f6fb3"],["ummah","الأمة","#0f7a5a"],["imani","إيمانية","#7a4fb0"],["nabawi","مديح نبوي","#0e7c86"],["shuhada","الشهداء","#8a1c1c"],["other","أخرى","#6b7a70"]];
+const CATS=[["ummah","الأمة","#0f7a5a"],["imani","إيمانية","#7a4fb0"],["nabawi","مديح نبوي","#0e7c86"],["family","الأسرة","#c2547e"],["suhba","الصحبة","#e0701b"],["other","أخرى","#6b7a70"]];
+const OCCS=[["opening","افتتاح فعالية"],["closing","ختام فعالية"],["camp","مخيم"],["ramadan","رمضان"],["eid","العيد"],["grad","تخرج"],["wedding","أفراح"]];
+const occOf=k=>OCCS.find(o=>o[0]===k);
+const LEGACY={palestine:"ummah",yemen:"ummah",shuhada:"ummah"};
 const MOODS=[["hamasi","حماسية"],["hadia","هادئة"],["ritha","رثاء"],["kids","للأطفال"]];
 const catOf=k=>CATS.find(c=>c[0]===k)||CATS[CATS.length-1];
 const moodOf=k=>MOODS.find(m=>m[0]===k);
 const OLDCAT=["palestine","yemen","ummah","hamasi","imani","kids","other"];
-const tagsOf=r=>{let tp=Array.isArray(r.topics)?r.topics.filter(k=>CATS.some(c=>c[0]===k)):[],md=Array.isArray(r.moods)?r.moods.filter(moodOf):[];
-  if(!tp.length&&!md.length){if(moodOf(r.cat))md=[r.cat];else tp=[catOf(r.cat)[0]]}if(!tp.length)tp=["other"];return{topics:tp,moods:md}};
-const tagHTML=t=>t.topics.map(k=>`<span class="tag" style="--c:${catOf(k)[2]}">${catOf(k)[1]}</span>`).join("")+t.moods.map(k=>`<span class="tag mood">${moodOf(k)[1]}</span>`).join("");
+const tagsOf=r=>{let tp=Array.isArray(r.topics)?[...new Set(r.topics.map(k=>LEGACY[k]||k))].filter(k=>CATS.some(c=>c[0]===k)):[],md=Array.isArray(r.moods)?r.moods.filter(moodOf):[];
+  if(!tp.length&&!md.length){if(moodOf(r.cat))md=[r.cat];else tp=[catOf(r.cat)[0]]}if(LEGACY[tp[0]])tp=[LEGACY[tp[0]]];if(!tp.length)tp=["other"];const oc=Array.isArray(r.occasions)?r.occasions.filter(occOf):[];return{topics:tp,moods:md,occasions:oc}};
+const tagHTML=t=>t.topics.map(k=>`<span class="tag" style="--c:${catOf(k)[2]}">${catOf(k)[1]}</span>`).join("")+t.moods.map(k=>`<span class="tag mood">${moodOf(k)[1]}</span>`).join("")+(t.occasions||[]).map(k=>`<span class="tag occ">${occOf(k)[1]}</span>`).join("");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let items=[],cat="",mood="",db=null,me=null,admin=false,status="loading";
+let items=[],cat="",mood="",occ="",db=null,me=null,admin=false,status="loading";
 
 $("chips").innerHTML=`<span class="rowlab">الموضوع</span><button class="chip" data-c="" aria-pressed="true" type="button">الكل</button>`+CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="false" type="button">${c[1]}</button>`).join("");
 $("mchips").innerHTML=`<span class="rowlab">الطابع</span><button class="chip" data-m="" aria-pressed="true" type="button">الكل</button>`+MOODS.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="false" type="button">${m[1]}</button>`).join("");
 $("fTopics").innerHTML=CATS.map(c=>`<label class="ck"><input type="checkbox" name="tp" value="${c[0]}">${c[1]}</label>`).join("");
+$("ochips").innerHTML=`<span class="rowlab">المناسبة</span><button class="chip" data-o="" aria-pressed="true" type="button">الكل</button>`+OCCS.map(o=>`<button class="chip" data-o="${o[0]}" aria-pressed="false" type="button">${o[1]}</button>`).join("");
+$("fOccs").innerHTML=OCCS.map(o=>`<label class="ck"><input type="checkbox" name="oc" value="${o[0]}">${o[1]}</label>`).join("");
+$("ochips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;occ=b.dataset.o;$("ochips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 $("fMoods").innerHTML=MOODS.map(m=>`<label class="ck"><input type="checkbox" name="md" value="${m[0]}">${m[1]}</label>`).join("");
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;$("chips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 $("mchips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mood=b.dataset.m;$("mchips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
@@ -263,7 +273,7 @@ function render(){
   const af=$("artistF").value;
   {const cnt={};items.forEach(t=>{const a=(t.artist||"").trim();if(a)cnt[a]=(cnt[a]||0)+1});const names=Object.keys(cnt).sort((a,b)=>norm(a).localeCompare(norm(b),"ar"));
    $("artistF").innerHTML=`<option value="">كل المنشدين (${names.length})</option>`+names.map(a=>`<option value="${esc(a)}"${a===af?" selected":""}>${esc(a)} (${cnt[a]})</option>`).join("");if(af&&!cnt[af])$("artistF").value=""}
-  const shown=items.filter(t=>(!$("onlyL").checked||t.lyrics)&&(!af||(t.artist||"").trim()===af)&&(!cat||t.topics.includes(cat))&&(!mood||t.moods.includes(mood))&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
+  const shown=items.filter(t=>(!$("onlyL").checked||t.lyrics)&&(!af||(t.artist||"").trim()===af)&&(!cat||t.topics.includes(cat))&&(!mood||t.moods.includes(mood))&&(!occ||t.occasions.includes(occ))&&(!nq||norm(t.title+" "+(t.artist||"")+" "+(t.note||"")+" "+(t.lyrics||"")).includes(nq)));
   if(srt==="az")shown.sort((a,b)=>norm(a.title).localeCompare(norm(b.title),"ar"));
   if(srt==="artist")shown.sort((a,b)=>norm(a.artist||"ي").localeCompare(norm(b.artist||"ي"),"ar")||norm(a.title).localeCompare(norm(b.title),"ar"));
   $("sTotal").textContent=items.length;$("sN").textContent=new Set(items.map(t=>(t.artist||"").trim()).filter(Boolean)).size;$("sS").textContent=items.filter(t=>t.lyrics).length;
@@ -285,7 +295,7 @@ let editing=null,reviewing=null,subs=[];
 function openForm(t,sub){editing=t?t.id:(sub&&sub.target)||null;reviewing=sub||null;$("form").reset();$("err").textContent="";const src=sub||t;
   $("formTitle").textContent=sub?"مراجعة طلب قبل الاعتماد":t?(admin?"تعديل الأنشودة":"اقتراح تعديل"):"أنشودة جديدة";
   $("save").textContent=sub?"اعتماد ونشر":admin?(t?"حفظ التعديل":"حفظ في المكتبة"):"إرسال للمراجعة";t=src;
-  if(t&&!admin&&!sub)editing=t.id;if(t){$("fUrl").value=t.url||"";$("fLinks").value=(t.links||[]).join("\n");$("fTitle").value=t.title||"";$("fArtist").value=t.artist||"";{const g=tagsOf(t);document.querySelectorAll("#fTopics input").forEach(i=>i.checked=g.topics.includes(i.value));document.querySelectorAll("#fMoods input").forEach(i=>i.checked=g.moods.includes(i.value))}$("fNote").value=t.note||"";$("fLyrics").value=t.lyrics||""}
+  if(t&&!admin&&!sub)editing=t.id;if(t){$("fUrl").value=t.url||"";$("fLinks").value=(t.links||[]).join("\n");$("fTitle").value=t.title||"";$("fArtist").value=t.artist||"";{const g=tagsOf(t);document.querySelectorAll("#fTopics input").forEach(i=>i.checked=g.topics.includes(i.value));document.querySelectorAll("#fMoods input").forEach(i=>i.checked=g.moods.includes(i.value));document.querySelectorAll("#fOccs input").forEach(i=>i.checked=g.occasions.includes(i.value))}$("fNote").value=t.note||"";$("fLyrics").value=t.lyrics||""}
   $("form").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus({preventScroll:true})}
 function closeForm(){editing=null;reviewing=null;$("form").hidden=true;$("form").reset();$("err").textContent=""}
 $("openForm").onclick=()=>openForm(null);
@@ -302,7 +312,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();$("err").textCo
   const links=[...new Set($("fLinks").value.split(/\s+/).map(x=>x.trim()).filter(Boolean))].filter(x=>linkKey(x)!==linkKey(url));
   if(links.some(x=>!/^https:\/\/\S+$/i.test(x))){$("err").textContent="كل الروابط التانية لازم تبدأ بـ https://";return}
   if(links.length>8){$("err").textContent="أقصى حاجة 8 روابط تانية";return}
-  const body={url,links,title,artist:$("fArtist").value.trim(),topics:tp.length?tp:["other"],moods:md,note:$("fNote").value.trim(),lyrics:$("fLyrics").value.trim()};
+  const body={url,links,title,artist:$("fArtist").value.trim(),topics:tp.length?tp:["other"],moods:md,occasions:[...document.querySelectorAll("#fOccs input:checked")].map(i=>i.value),note:$("fNote").value.trim(),lyrics:$("fLyrics").value.trim()};
   try{if(!admin){const {error}=await save("submissions","insert",{...body,target:editing||null});if(error)throw error;closeForm();flash("شكراً! اتبعتت للمسؤولين وهتظهر في المكتبة بعد المراجعة.");}
     else{await publishTrack(body,editing,reviewing?reviewing.by:me);if(reviewing)await markHandled(reviewing,"ok");closeForm()}}
   catch(x){console.error(x);$("err").textContent="ما اتحفظش، جرّب تاني."}
@@ -311,9 +321,9 @@ async function markHandled(x,action){const {error}=await db.from("submissions").
 // Saves topics/moods, and still works if the database hasn't got those columns yet (falls back to the single old category).
 function withCat(b){const tp=b.topics||[],md=b.moods||[];const c=tp.find(k=>OLDCAT.includes(k))||md.find(k=>OLDCAT.includes(k))||"other";return{...b,cat:c}}
 async function save(table,op,body,id){const run=b=>{const q=db.from(table);return op==="insert"?q.insert(b):q.update(b).eq("id",id)};
-  const colErr=r=>r.error&&/links|topics|moods|PGRST204/i.test((r.error.code||"")+" "+(r.error.message||""));
-  const full=withCat(body);let r=await run(full);
-  if(colErr(r)){const {links,...a}=full;r=await run(a);if(colErr(r)){const {topics,moods,...b}=a;r=await run(b)}}return r}
+  const colErr=r=>r.error&&/links|topics|moods|occasions|PGRST204/i.test((r.error.code||"")+" "+(r.error.message||""));
+  let b=withCat(body),r=await run(b);
+  for(const drop of [["occasions"],["links"],["topics","moods"]]){if(!colErr(r))break;b={...b};drop.forEach(k=>delete b[k]);r=await run(b)}return r}
 async function publishTrack(body,target,by){
   const r=(target&&items.some(t=>t.id===target))?await save("nasheeds","update",{...body,updated_at:new Date().toISOString()},target):await save("nasheeds","insert",body);
   if(r.error)throw r.error;await loadTracks()}
@@ -322,7 +332,7 @@ function renderReview(){$("revBtn").hidden=!admin;$("revN").textContent=subs.len
   if(!admin){$("review").hidden=true;return}
   $("revList").innerHTML=subs.length?subs.map(x=>{const tgt=x.target&&items.find(t=>t.id===x.target);
     return `<div class="rv"><div><h4>${esc(x.title)}${tgt?`<span class="badge">تعديل على «${esc(tgt.title)}»</span>`:`<span class="badge">جديدة</span>`}</h4>
-    <div class="meta">${esc(x.artist||"بدون منشد")} · ${[...x.topics.map(k=>catOf(k)[1]),...x.moods.map(k=>moodOf(k)[1])].join("، ")} · ${/^https:\/\//i.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(platform(x.url))}</a>`:"بدون رابط"}</div>
+    <div class="meta">${esc(x.artist||"بدون منشد")} · ${[...x.topics.map(k=>catOf(k)[1]),...x.moods.map(k=>moodOf(k)[1]),...x.occasions.map(k=>occOf(k)[1])].join("، ")} · ${/^https:\/\//i.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(platform(x.url))}</a>`:"بدون رابط"}</div>
     ${x.note?`<div class="meta">${esc(x.note)}</div>`:""}${x.lyrics?`<pre>${esc(x.lyrics)}</pre>`:""}</div>
     <div class="rvacts"><button class="ok" data-a="ok" data-id="${esc(x.id)}" type="button">اعتماد</button><button data-a="ed" data-id="${esc(x.id)}" type="button">مراجعة وتعديل</button><button data-a="no" data-id="${esc(x.id)}" type="button">رفض</button></div></div>`}).join(""):`<div class="meta">مفيش طلبات جديدة.</div>`}
 $("revBtn").onclick=()=>{$("review").hidden=!$("review").hidden};
